@@ -77,5 +77,5 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: cargo check
-        run: cargo check --all-targets
+      - name: cargo build
+        run: cargo build --all-targets
