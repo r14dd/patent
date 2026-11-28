@@ -41,6 +41,11 @@ pub struct Cli {
     #[arg(long)]
     pub fast: bool,
 
+    /// Search every source fresh instead of reusing results cached in the
+    /// last 24 hours.
+    #[arg(long)]
+    pub no_cache: bool,
+
     /// Only search these sources (comma-separated, e.g. "npm,crates-io,github").
     /// Overrides the automatic source detection. See --list-sources for valid names.
     #[arg(long, value_delimiter = ',', value_name = "LIST")]

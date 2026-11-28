@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Search results are cached for 24 hours.** Each source's results for a
+  query are stored under the user cache directory and reused on a repeat
+  search, so re-running an idea skips the registry requests. Failed sources
+  and empty results are never cached. `--no-cache` searches every source
+  fresh. Library: `sources::search_cached` and the `cache` module
+
 ## [0.14.5]
 
 ### Fixed

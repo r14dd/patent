@@ -56,6 +56,7 @@ use std::time::Duration;
 
 use futures::future::join_all;
 
+use crate::cache::ResultCache;
 use crate::model::{Match, Query};
 use crate::Result;
 
@@ -87,6 +88,13 @@ pub trait SourceAdapter: Send + Sync {
 
     /// Search this source for prior art matching `query`.
     async fn search(&self, query: &Query) -> Result<Vec<Match>>;
+
+    /// Whether [`CachedSource`] may cache this source's results. `false` when
+    /// a result depends on the caller's credentials, or can be partly degraded
+    /// while still `Ok`.
+    fn cacheable(&self) -> bool {
+        true
+    }
 }
 
 /// Picks the `n` longest keywords, preserving their original order (not sorted
@@ -446,6 +454,18 @@ pub async fn search_filtered(
     include: Option<&std::collections::HashSet<crate::model::Source>>,
     exclude: &std::collections::HashSet<crate::model::Source>,
 ) -> Result<SearchOutcome> {
+    search_cached(query, include, exclude, None).await
+}
+
+/// Like [`search_filtered`], but each source's result is served from `cache`
+/// while fresh and stored there after a fresh search. `None` disables the
+/// cache. A cache hit counts the source as reached.
+pub async fn search_cached(
+    query: &Query,
+    include: Option<&std::collections::HashSet<crate::model::Source>>,
+    exclude: &std::collections::HashSet<crate::model::Source>,
+    cache: Option<&ResultCache>,
+) -> Result<SearchOutcome> {
     let client = http_client()?;
     let mut ids = match include {
         Some(set) => set.clone(),
@@ -456,9 +476,55 @@ pub async fn search_filtered(
     }
     let sources: Vec<Box<dyn SourceAdapter>> = sorted(ids)
         .into_iter()
-        .map(|id| build_source(id, client.clone()))
+        .map(|id| {
+            let source = build_source(id, client.clone());
+            match cache {
+                Some(c) => Box::new(CachedSource::new(source, c.clone())) as Box<dyn SourceAdapter>,
+                None => source,
+            }
+        })
         .collect();
     Ok(search_sources(&sources, query).await)
+}
+
+/// Wraps an adapter with a [`ResultCache`]: a fresh entry answers without a
+/// request, and a non-empty successful search is stored. Errors and empty
+/// results are never stored, so a failure or a soft-failed empty response is
+/// not pinned for the whole TTL.
+pub struct CachedSource {
+    inner: Box<dyn SourceAdapter>,
+    cache: ResultCache,
+}
+
+impl CachedSource {
+    pub fn new(inner: Box<dyn SourceAdapter>, cache: ResultCache) -> Self {
+        Self { inner, cache }
+    }
+}
+
+#[async_trait::async_trait]
+impl SourceAdapter for CachedSource {
+    fn id(&self) -> crate::model::Source {
+        self.inner.id()
+    }
+
+    fn cacheable(&self) -> bool {
+        self.inner.cacheable()
+    }
+
+    async fn search(&self, query: &Query) -> Result<Vec<Match>> {
+        if !self.inner.cacheable() {
+            return self.inner.search(query).await;
+        }
+        if let Some(hit) = self.cache.get(self.id(), query) {
+            return Ok(hit);
+        }
+        let matches = self.inner.search(query).await?;
+        if !matches.is_empty() {
+            self.cache.put(self.id(), query, &matches);
+        }
+        Ok(matches)
+    }
 }
 
 /// Whether a failed source search is worth a second attempt. Transient failures
@@ -869,5 +935,106 @@ mod tests {
             assert!(ids.len() > 3);
             assert!(ids.is_sorted(), "{ids:?}");
         }
+    }
+
+    /// Counts calls; returns `matches`, or an error when `fail` is set.
+    struct Counting {
+        calls: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+        matches: Vec<Match>,
+        fail: bool,
+        cacheable: bool,
+    }
+
+    #[async_trait::async_trait]
+    impl SourceAdapter for Counting {
+        fn id(&self) -> S {
+            S::CratesIo
+        }
+        fn cacheable(&self) -> bool {
+            self.cacheable
+        }
+        async fn search(&self, _query: &Query) -> Result<Vec<Match>> {
+            self.calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            if self.fail {
+                return Err(crate::Error::Parse("boom".to_string()));
+            }
+            Ok(self.matches.clone())
+        }
+    }
+
+    fn cached(
+        name: &str,
+        matches: Vec<Match>,
+        fail: bool,
+    ) -> (CachedSource, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        cached_with(name, matches, fail, true)
+    }
+
+    fn cached_with(
+        name: &str,
+        matches: Vec<Match>,
+        fail: bool,
+        cacheable: bool,
+    ) -> (CachedSource, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        let dir = std::env::temp_dir().join(format!(
+            "patent-cached-source-test-{}-{name}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let calls = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let inner = Counting {
+            calls: calls.clone(),
+            matches,
+            fail,
+            cacheable,
+        };
+        let cache = ResultCache::new(dir, crate::cache::DEFAULT_TTL);
+        (CachedSource::new(Box::new(inner), cache), calls)
+    }
+
+    fn one_match() -> Vec<Match> {
+        vec![Match {
+            name: "portkill".to_string(),
+            source: S::CratesIo,
+            url: "https://crates.io/crates/portkill".to_string(),
+            description: "kill a port".to_string(),
+            popularity: None,
+            similarity: 0.0,
+            last_updated: None,
+        }]
+    }
+
+    #[tokio::test]
+    async fn cached_source_answers_a_repeat_from_the_cache() {
+        let (src, calls) = cached("hit", one_match(), false);
+        let query = q("kill port cli", &["kill", "port", "cli"]);
+        assert_eq!(src.search(&query).await.unwrap(), one_match());
+        assert_eq!(src.search(&query).await.unwrap(), one_match());
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn cached_source_never_stores_errors_or_empty_results() {
+        let query = q("kill port cli", &["kill", "port", "cli"]);
+        for (name, matches, fail) in [("err", one_match(), true), ("empty", vec![], false)] {
+            let (src, calls) = cached(name, matches, fail);
+            let _ = src.search(&query).await;
+            let _ = src.search(&query).await;
+            assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 2, "{name}");
+        }
+    }
+
+    #[tokio::test]
+    async fn cached_source_bypasses_the_cache_for_uncacheable_sources() {
+        let (src, calls) = cached_with("uncacheable", one_match(), false, false);
+        let query = q("kill port cli", &["kill", "port", "cli"]);
+        assert_eq!(src.search(&query).await.unwrap(), one_match());
+        assert_eq!(src.search(&query).await.unwrap(), one_match());
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn hackage_is_never_cached() {
+        assert!(!build_source(S::Hackage, reqwest::Client::new()).cacheable());
     }
 }

@@ -53,6 +53,7 @@ pub struct TuiCfg {
     pub model: Option<String>,
     pub fast: bool,
     pub keyword_only: bool,
+    pub no_cache: bool,
     pub sources_include: Option<std::collections::HashSet<patent::Source>>,
     pub sources_exclude: std::collections::HashSet<patent::Source>,
 }
@@ -1216,6 +1217,7 @@ async fn execute_pipeline(idea: String, cfg: TuiCfg) -> anyhow::Result<SearchRes
             model: cfg.model,
             fast: cfg.fast,
             keyword_only: cfg.keyword_only,
+            no_cache: cfg.no_cache,
             limit: patent::rank::DEFAULT_LIMIT,
             sources_include: cfg.sources_include,
             sources_exclude: cfg.sources_exclude,
