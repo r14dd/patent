@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.14.5]
+
+### Fixed
+
+- **The macOS build failed to link.** `ort-sys` 2.0.0-rc.15's prebuilt
+  onnxruntime references `___isPlatformVersionAtLeast`, which lives in clang's
+  compiler-rt and rustc does not link. A build script now links
+  `libclang_rt.osx.a` on macOS, so the Apple Silicon prebuilt and
+  `cargo install` on macOS work again. 0.14.4 shipped to crates.io with no
+  prebuilt binaries because of this
+
 ## [0.14.4]
 
 ### Security
