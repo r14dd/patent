@@ -3781,3 +3781,10 @@ async fn aur_narrows_all_the_way_to_a_single_keyword() {
     assert_eq!(matches.len(), 2);
     assert_eq!(matches[0].name, "ccache");
 }
+
+#[test]
+fn github_is_cacheable_only_without_a_token() {
+    let base = "http://127.0.0.1:1".to_string();
+    assert!(GitHub::with_base_url(Client::new(), base.clone()).cacheable());
+    assert!(!GitHub::with_base_url_and_token(Client::new(), base, "t".to_string()).cacheable());
+}

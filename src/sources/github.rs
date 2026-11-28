@@ -76,6 +76,12 @@ impl SourceAdapter for GitHub {
         Source::GitHub
     }
 
+    /// An authenticated search can return the token's private repos, which
+    /// must not be written to disk or served to a run without that token.
+    fn cacheable(&self) -> bool {
+        self.token.is_none()
+    }
+
     async fn search(&self, query: &Query) -> Result<Vec<Match>> {
         let url = format!("{}/search/repositories", self.base_url);
         let q = format!("{} in:description,readme", query.keywords.join(" "));

@@ -88,6 +88,13 @@ pub trait SourceAdapter: Send + Sync {
 
     /// Search this source for prior art matching `query`.
     async fn search(&self, query: &Query) -> Result<Vec<Match>>;
+
+    /// Whether [`CachedSource`] may cache this source's results. `false` when
+    /// a result depends on the caller's credentials, or can be partly degraded
+    /// while still `Ok`.
+    fn cacheable(&self) -> bool {
+        true
+    }
 }
 
 /// Picks the `n` longest keywords, preserving their original order (not sorted
@@ -501,7 +508,14 @@ impl SourceAdapter for CachedSource {
         self.inner.id()
     }
 
+    fn cacheable(&self) -> bool {
+        self.inner.cacheable()
+    }
+
     async fn search(&self, query: &Query) -> Result<Vec<Match>> {
+        if !self.inner.cacheable() {
+            return self.inner.search(query).await;
+        }
         if let Some(hit) = self.cache.get(self.id(), query) {
             return Ok(hit);
         }
@@ -928,12 +942,16 @@ mod tests {
         calls: std::sync::Arc<std::sync::atomic::AtomicUsize>,
         matches: Vec<Match>,
         fail: bool,
+        cacheable: bool,
     }
 
     #[async_trait::async_trait]
     impl SourceAdapter for Counting {
         fn id(&self) -> S {
             S::CratesIo
+        }
+        fn cacheable(&self) -> bool {
+            self.cacheable
         }
         async fn search(&self, _query: &Query) -> Result<Vec<Match>> {
             self.calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -949,6 +967,15 @@ mod tests {
         matches: Vec<Match>,
         fail: bool,
     ) -> (CachedSource, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        cached_with(name, matches, fail, true)
+    }
+
+    fn cached_with(
+        name: &str,
+        matches: Vec<Match>,
+        fail: bool,
+        cacheable: bool,
+    ) -> (CachedSource, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
         let dir = std::env::temp_dir().join(format!(
             "patent-cached-source-test-{}-{name}",
             std::process::id()
@@ -959,6 +986,7 @@ mod tests {
             calls: calls.clone(),
             matches,
             fail,
+            cacheable,
         };
         let cache = ResultCache::new(dir, crate::cache::DEFAULT_TTL);
         (CachedSource::new(Box::new(inner), cache), calls)
@@ -994,5 +1022,19 @@ mod tests {
             let _ = src.search(&query).await;
             assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 2, "{name}");
         }
+    }
+
+    #[tokio::test]
+    async fn cached_source_bypasses_the_cache_for_uncacheable_sources() {
+        let (src, calls) = cached_with("uncacheable", one_match(), false, false);
+        let query = q("kill port cli", &["kill", "port", "cli"]);
+        assert_eq!(src.search(&query).await.unwrap(), one_match());
+        assert_eq!(src.search(&query).await.unwrap(), one_match());
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn hackage_is_never_cached() {
+        assert!(!build_source(S::Hackage, reqwest::Client::new()).cacheable());
     }
 }

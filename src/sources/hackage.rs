@@ -58,6 +58,12 @@ impl SourceAdapter for Hackage {
         Source::Hackage
     }
 
+    /// A failed per-package `.cabal` fetch still yields an `Ok` match with an
+    /// empty description, so a result can be partly degraded; never cache it.
+    fn cacheable(&self) -> bool {
+        false
+    }
+
     async fn search(&self, query: &Query) -> Result<Vec<Match>> {
         let url = format!("{}/packages/search", self.base_url);
         let q = query.keywords.join(" ");
