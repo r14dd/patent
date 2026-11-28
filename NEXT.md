@@ -3,11 +3,11 @@
 State as of 2026-11-28.
 
 ## In flight
-- `main` is at 2bf0b3b. v0.14.5 is the latest release. No open PRs or issues.
-- `CHANGELOG.md` `[Unreleased]` has two entries, neither tagged:
-  - the 24 h per-source result cache (`src/cache.rs`, `--no-cache`). Not yet run end to end: check that a repeat `patent "<idea>" --fast --json` is near-instant and writes `~/Library/Caches/patent/results/<version>/`.
+- `main` is at 1afd4a8. v0.15.0 is the latest release (crates.io + GitHub binaries). No open PRs or issues.
+- v0.15.0 shipped two features that have not been run end to end on a real install (the Intel Mac can't build):
+  - the 24 h per-source result cache (`src/cache.rs`, `--no-cache`): check that a repeat `patent "<idea>" --fast --json` is near-instant and writes `~/Library/Caches/patent/results/<version>/`.
   - `--markdown` report output (`src/bin/patent/markdown.rs`, PR #151). Known nits left: the idea in the H1 isn't whitespace-collapsed, `*`/`_`/backticks in cells still render as emphasis or code, `--markdown --print-prompt` silently ignores `--markdown`, and `popularity` duplicates `tui.rs`'s k/M formatting.
-- Next: run both end to end on an arm64 machine, then cut a release.
+- Next: run both end to end on an arm64 machine.
 - The `wip/pipeline-timeout` branch is an old WIP from the 0.7.1 era; `main` already has a per-source timeout (`SOURCE_TIMEOUT`, test `hanging_source_times_out`) and `src/bin/patent/pipeline.rs`.
 
 ## Gotchas
