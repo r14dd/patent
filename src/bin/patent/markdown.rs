@@ -13,19 +13,22 @@ fn level_icon(level: Saturation) -> &'static str {
     }
 }
 
-/// Text safe inside a table cell: no row breaks, no column breaks, and no `<`
-/// swallowed as an HTML tag (`Vec<T>` would otherwise render as `Vec`).
-fn cell(s: &str) -> String {
+/// Single-line text safe in a table cell or a paragraph: no line breaks (so no
+/// injected headings or rows), no column breaks (backslashes escaped first so
+/// `\|` can't unescape a pipe), and no `<` swallowed as an HTML tag (`Vec<T>`
+/// would otherwise render as `Vec`).
+fn inline(s: &str) -> String {
     s.split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+        .replace('\\', "\\\\")
         .replace('|', "\\|")
         .replace('<', "&lt;")
 }
 
 /// The match name, linked to its URL when the URL can be a link destination.
 fn name_cell(m: &Match) -> String {
-    let name = cell(&m.name).replace('[', "\\[").replace(']', "\\]");
+    let name = inline(&m.name).replace('[', "\\[").replace(']', "\\]");
     let url = m.url.trim();
     let linkable =
         !url.is_empty() && !url.contains(|c: char| c == '<' || c == '>' || c.is_whitespace());
@@ -74,13 +77,13 @@ pub fn render(idea: &str, verdict: &Verdict, matches: &[Match], now: OffsetDateT
         "**{} {}** — {}\n",
         level_icon(verdict.level),
         verdict.level,
-        verdict.headline
+        inline(&verdict.headline)
     );
 
     if !verdict.gaps.is_empty() {
         let _ = writeln!(out, "## Gaps\n");
         for gap in &verdict.gaps {
-            let _ = writeln!(out, "- {gap}");
+            let _ = writeln!(out, "- {}", inline(gap));
         }
         out.push('\n');
     }
@@ -104,7 +107,7 @@ pub fn render(idea: &str, verdict: &Verdict, matches: &[Match], now: OffsetDateT
                 m.similarity,
                 popularity(m.popularity),
                 updated(m, now),
-                cell(&m.description),
+                inline(&m.description),
             );
         }
         out.push('\n');
@@ -216,6 +219,27 @@ mod tests {
         assert!(out.contains("| takes a Vec&lt;T> and \\| pipes |"), "{out}");
         let spaced = render("i", &verdict(), &[m("n", "https://x.dev/a b")], now());
         assert!(spaced.contains("| n | crates.io |"), "{spaced}");
+        let mut slash = m("n", "");
+        slash.description = r"matches C:\|D:\ paths".to_string();
+        let out = render("i", &verdict(), &[slash], now());
+        assert!(out.contains(r"| matches C:\\\|D:\\ paths |"), "{out}");
+    }
+
+    #[test]
+    fn keeps_model_text_on_one_line() {
+        let mut v = verdict();
+        v.headline = "Some do.\n\nMost don't.".to_string();
+        v.gaps = vec!["No Windows.\n## Install\n| a | b |".to_string()];
+        let out = render("port killer", &v, &[], now());
+        assert!(
+            out.contains("**🟡 Crowded** — Some do. Most don't.\n"),
+            "{out}"
+        );
+        assert!(
+            out.contains("- No Windows. ## Install \\| a \\| b \\|\n"),
+            "{out}"
+        );
+        assert!(!out.contains("\n## Install"), "{out}");
     }
 
     #[test]
