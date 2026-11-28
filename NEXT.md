@@ -5,7 +5,6 @@ State as of 2026-11-28.
 ## In flight
 - `main` is at c8c9812. v0.14.5 is the latest release. No open PRs or issues.
 - `CHANGELOG.md` `[Unreleased]` has one entry: the 24 h per-source result cache (`src/cache.rs`, `--no-cache`). Not tagged, and not yet run end to end: check that a repeat `patent "<idea>" --fast --json` is near-instant and writes `~/Library/Caches/patent/results/<version>/`.
-- 0.14.4 (no prebuilt binaries) should be yanked: `cargo login`, then `cargo yank --version 0.14.4 patent`.
 - Next feature: `--markdown` output.
 - The `wip/pipeline-timeout` branch is an old WIP from the 0.7.1 era; `main` already has a per-source timeout (`SOURCE_TIMEOUT`, test `hanging_source_times_out`) and `src/bin/patent/pipeline.rs`.
 
