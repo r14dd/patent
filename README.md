@@ -101,6 +101,7 @@ patent "kubernetes log viewer" --api-base https://api.openai.com/v1 --model gpt-
 |---|---|---|
 | `--fast` | no LLM, no wait — verdict derived from similarity scores | — |
 | `--json` | stdout JSON instead of the TUI | — |
+| `--no-cache` | search every source fresh; otherwise per-source results are reused for 24 h | — |
 | `--model <MODEL>` | model name for the verdict; or `PATENT_MODEL` | `qwen3.5` |
 | `--api-base <URL>` | OpenAI-compatible base URL (must end in `/v1`); or `PATENT_API_BASE` | — |
 | `--api-key <KEY>` | API key for `--api-base`; or `PATENT_API_KEY` / `OPENAI_API_KEY` | — |

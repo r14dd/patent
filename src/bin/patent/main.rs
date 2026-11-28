@@ -187,6 +187,7 @@ async fn main() -> anyhow::Result<()> {
                 model,
                 fast: args.fast,
                 keyword_only: args.keyword_only,
+                no_cache: args.no_cache,
                 sources_include: sources_include.clone(),
                 sources_exclude: sources_exclude.clone(),
             })
@@ -211,6 +212,7 @@ async fn main() -> anyhow::Result<()> {
         model: model.clone(),
         fast: args.fast || args.print_prompt,
         keyword_only: args.keyword_only,
+        no_cache: args.no_cache,
         limit: args.limit as usize,
         sources_include: sources_include.clone(),
         sources_exclude: sources_exclude.clone(),
@@ -268,6 +270,7 @@ async fn main() -> anyhow::Result<()> {
                 model,
                 fast: args.fast,
                 keyword_only: args.keyword_only,
+                no_cache: args.no_cache,
                 sources_include,
                 sources_exclude,
             },

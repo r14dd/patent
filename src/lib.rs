@@ -38,6 +38,7 @@
 //! the raw normalised timestamp; [`freshness::age`] turns it into the
 //! human label and staleness flag the TUI renders.
 
+pub mod cache;
 pub mod freshness;
 pub mod llm;
 pub mod model;
