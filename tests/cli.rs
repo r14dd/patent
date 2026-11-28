@@ -133,3 +133,65 @@ fn json_output_is_valid_json() {
         "JSON should have 'matches'"
     );
 }
+
+// ── --markdown ─────────────────────────────────────────────────────────
+
+#[test]
+fn markdown_flag_without_idea_exits_with_error() {
+    let out = patent_bin()
+        .arg("--markdown")
+        .output()
+        .expect("failed to run patent");
+    assert!(!out.status.success());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("--markdown requires an idea"),
+        "should mention --markdown needs an idea, got: {stderr}"
+    );
+}
+
+#[test]
+fn markdown_conflicts_with_json() {
+    let out = patent_bin()
+        .args([
+            "cli tool that kills a process on a port",
+            "--markdown",
+            "--json",
+        ])
+        .output()
+        .expect("failed to run patent");
+    assert!(!out.status.success());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("cannot be used with"), "got: {stderr}");
+}
+
+/// Offline end to end: every source excluded, keyword ranking, no LLM. A
+/// piped stdout must still get Markdown, not the JSON fallback.
+#[test]
+fn markdown_report_runs_offline_with_no_sources() {
+    let out = patent_bin()
+        .args([
+            "cli tool that kills a process on a port",
+            "--markdown",
+            "--fast",
+            "--keyword-only",
+            "--sources",
+            "npm",
+            "--exclude",
+            "npm",
+        ])
+        .output()
+        .expect("failed to run patent");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        stdout.starts_with("# Prior art: cli tool that kills a process on a port\n"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("No matches found."), "{stdout}");
+    assert!(stdout.contains("Sources checked: none."), "{stdout}");
+}

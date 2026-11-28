@@ -9,6 +9,9 @@
   search, so re-running an idea skips the registry requests. Failed sources
   and empty results are never cached. `--no-cache` searches every source
   fresh. Library: `sources::search_cached` and the `cache` module
+- **`--markdown` prints a Markdown report**: the verdict, gaps, a ranked
+  match table and the sources checked, ready to paste into an issue or PR.
+  Works with piped stdout, unlike the TUI
 
 ## [0.14.5]
 

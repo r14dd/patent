@@ -2,6 +2,7 @@
 
 mod cli;
 mod config;
+mod markdown;
 mod pipeline;
 mod tui;
 
@@ -178,6 +179,9 @@ async fn main() -> anyhow::Result<()> {
             if args.json {
                 anyhow::bail!("--json requires an idea argument.");
             }
+            if args.markdown {
+                anyhow::bail!("--markdown requires an idea argument.");
+            }
             if !std::io::stdout().is_terminal() {
                 anyhow::bail!("No idea provided. Usage: patent \"your dev-tool idea here\"");
             }
@@ -239,7 +243,12 @@ async fn main() -> anyhow::Result<()> {
     let exit_code = verdict.level.exit_code();
 
     let want_json = args.json || !std::io::stdout().is_terminal();
-    if want_json {
+    if args.markdown {
+        print!(
+            "{}",
+            markdown::render(&idea, &verdict, &ranked, patent::freshness::now())
+        );
+    } else if want_json {
         if !args.json {
             eprintln!(
                 "note: stdout is not a terminal — emitting JSON (pass --json to silence this)."

@@ -67,6 +67,10 @@ pub struct Cli {
     #[arg(long)]
     pub json: bool,
 
+    /// Print a Markdown report instead of launching the TUI.
+    #[arg(long, conflicts_with = "json")]
+    pub markdown: bool,
+
     /// Generate shell completions and exit.
     #[arg(long, value_name = "SHELL")]
     pub completions: Option<clap_complete::Shell>,
