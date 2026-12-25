@@ -1,6 +1,9 @@
 //! GitHub source — `GET /search/repositories`. Reads optional `GITHUB_TOKEN`
 //! from the environment to raise the unauthenticated rate limit.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
 use serde::Deserialize;
 
 use super::SourceAdapter;
@@ -9,6 +12,11 @@ use crate::model::{Match, Query, Source};
 use crate::Result;
 
 const DEFAULT_BASE_URL: &str = "https://api.github.com";
+
+/// Keywords in the any-term search. GitHub answers 422 to a query with more
+/// than five `AND`/`OR`/`NOT` operators, so six terms is the most it accepts.
+const ANY_TERM_KEYWORDS: usize = 6;
+
 /// Searches GitHub repositories.
 #[derive(Debug, Clone)]
 pub struct GitHub {
@@ -16,6 +24,8 @@ pub struct GitHub {
     base_url: String,
     /// Personal access token, if `GITHUB_TOKEN` was set. Lifts the rate limit.
     token: Option<String>,
+    /// Set once a search returned only one of its two result lists.
+    partial: Arc<AtomicBool>,
 }
 
 impl GitHub {
@@ -25,6 +35,7 @@ impl GitHub {
             client,
             base_url: DEFAULT_BASE_URL.to_string(),
             token: std::env::var("GITHUB_TOKEN").ok().filter(|t| !t.is_empty()),
+            partial: Arc::default(),
         }
     }
 
@@ -34,6 +45,7 @@ impl GitHub {
             client,
             base_url,
             token: None,
+            partial: Arc::default(),
         }
     }
 
@@ -47,44 +59,13 @@ impl GitHub {
             client,
             base_url,
             token: Some(token),
+            partial: Arc::default(),
         }
     }
-}
 
-#[derive(Debug, Deserialize)]
-struct SearchResponse {
-    items: Vec<Repo>,
-}
-
-#[derive(Debug, Deserialize)]
-struct Repo {
-    full_name: String,
-    #[serde(default)]
-    description: Option<String>,
-    html_url: String,
-    #[serde(default)]
-    stargazers_count: Option<u64>,
-    /// Last push to any branch. Preferred over `updated_at`, which also moves
-    /// on metadata-only events like a star or a description edit.
-    #[serde(default, deserialize_with = "crate::freshness::lenient")]
-    pushed_at: Option<String>,
-}
-
-#[async_trait::async_trait]
-impl SourceAdapter for GitHub {
-    fn id(&self) -> Source {
-        Source::GitHub
-    }
-
-    /// An authenticated search can return the token's private repos, which
-    /// must not be written to disk or served to a run without that token.
-    fn cacheable(&self) -> bool {
-        self.token.is_none()
-    }
-
-    async fn search(&self, query: &Query) -> Result<Vec<Match>> {
+    /// Run one repository search for the raw GitHub query `q`.
+    async fn search_repositories(&self, q: &str) -> Result<Vec<Match>> {
         let url = format!("{}/search/repositories", self.base_url);
-        let q = format!("{} in:description,readme", query.keywords.join(" "));
 
         // No `sort`: GitHub then orders by its default "best match" (text
         // relevance) rather than raw stars, so a low-star but on-topic repo
@@ -96,7 +77,7 @@ impl SourceAdapter for GitHub {
             .client
             .get(&url)
             .header(reqwest::header::ACCEPT, "application/vnd.github+json")
-            .query(&[("q", q.as_str()), ("per_page", "50")]);
+            .query(&[("q", q), ("per_page", "50")]);
         if let Some(token) = &self.token {
             request = request.bearer_auth(token);
         }
@@ -136,5 +117,75 @@ impl SourceAdapter for GitHub {
                 last_updated: r.pushed_at.as_deref().and_then(freshness::from_rfc3339),
             })
             .collect())
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct SearchResponse {
+    items: Vec<Repo>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Repo {
+    full_name: String,
+    #[serde(default)]
+    description: Option<String>,
+    html_url: String,
+    #[serde(default)]
+    stargazers_count: Option<u64>,
+    /// Last push to any branch. Preferred over `updated_at`, which also moves
+    /// on metadata-only events like a star or a description edit.
+    #[serde(default, deserialize_with = "crate::freshness::lenient")]
+    pushed_at: Option<String>,
+}
+
+/// A repo has to contain every plain search term, so a long idea finds mostly
+/// repos with huge READMEs and misses short on-topic ones. This matches any of
+/// the longest keywords against the name and description instead.
+fn any_term_query(keywords: &[String]) -> Option<String> {
+    let mut unique: Vec<String> = Vec::new();
+    for k in keywords {
+        if !unique.contains(k) {
+            unique.push(k.clone());
+        }
+    }
+    let terms = super::narrowed(&unique, ANY_TERM_KEYWORDS).replace(' ', " OR ");
+    (!terms.is_empty()).then(|| format!("{terms} in:name,description"))
+}
+
+#[async_trait::async_trait]
+impl SourceAdapter for GitHub {
+    fn id(&self) -> Source {
+        Source::GitHub
+    }
+
+    /// An authenticated search can return the token's private repos, which
+    /// must not be written to disk or served to a run without that token. A
+    /// partial result must not be served for the cache's whole lifetime.
+    fn cacheable(&self) -> bool {
+        self.token.is_none() && !self.partial.load(Ordering::Relaxed)
+    }
+
+    async fn search(&self, query: &Query) -> Result<Vec<Match>> {
+        let all_terms = format!("{} in:description,readme", query.keywords.join(" "));
+        let Some(any_term) = any_term_query(&query.keywords) else {
+            return self.search_repositories(&all_terms).await;
+        };
+
+        let (all, any) = tokio::join!(
+            self.search_repositories(&all_terms),
+            self.search_repositories(&any_term),
+        );
+        match (all, any) {
+            (Ok(mut matches), Ok(more)) => {
+                matches.extend(more);
+                Ok(super::dedup(matches))
+            }
+            (Ok(matches), Err(_)) | (Err(_), Ok(matches)) => {
+                self.partial.store(true, Ordering::Relaxed);
+                Ok(matches)
+            }
+            (Err(e), Err(_)) => Err(e),
+        }
     }
 }

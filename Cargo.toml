@@ -14,6 +14,7 @@ keywords = ["prior-art", "semantic-search", "embeddings", "search", "cli"]
 categories = ["command-line-utilities", "development-tools"]
 exclude = [
     ".github/",
+    "skills/",
     "clippy.toml",
     "rustfmt.toml",
     ".plan-source.md",

@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **An agent skill, `skills/patent`.** It makes a coding agent search for
+  existing tools before it writes a new one, and ask before building when
+  something close turns up. Install it with `npx skills add r14dd/patent`
+
+### Changed
+
+- **GitHub search finds short, on-topic repos it used to miss.** Alongside the
+  search that needs every keyword, a second one matches any of the six longest
+  against repo names and descriptions, and the two lists are merged. A search
+  now spends two GitHub requests. If one of them fails the other's results are
+  kept, and that partial result is not cached
+
 ## [0.15.0]
 
 ### Added

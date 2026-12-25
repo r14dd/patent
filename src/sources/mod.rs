@@ -520,7 +520,9 @@ impl SourceAdapter for CachedSource {
             return Ok(hit);
         }
         let matches = self.inner.search(query).await?;
-        if !matches.is_empty() {
+        // Asked again: a source may only learn during the search that its
+        // result is partial.
+        if !matches.is_empty() && self.inner.cacheable() {
             self.cache.put(self.id(), query, &matches);
         }
         Ok(matches)

@@ -5,6 +5,7 @@
 
 // M1: crates.io parsing via wiremock.
 // M2: each remaining source + dedup.
+use patent::cache::{ResultCache, DEFAULT_TTL};
 use patent::model::{Match, Query, Source as SourceId};
 use patent::sources::artifacthub::ArtifactHub;
 use patent::sources::aur::Aur;
@@ -24,7 +25,7 @@ use patent::sources::packagist::Packagist;
 use patent::sources::pypi::PyPI;
 use patent::sources::rubygems::RubyGems;
 use patent::sources::vscode::VsCodeMarketplace;
-use patent::sources::{dedup, search_sources, SearchOutcome, SourceAdapter};
+use patent::sources::{dedup, search_sources, CachedSource, SearchOutcome, SourceAdapter};
 use reqwest::Client;
 use serde_json::json;
 use std::time::Duration;
@@ -457,6 +458,88 @@ async fn github_403_without_token_returns_rate_limit_hint() {
         err.to_string().contains("GITHUB_TOKEN"),
         "expected GITHUB_TOKEN hint, got: {err}"
     );
+}
+
+/// Eight keywords, one repeated: enough to exceed the broad query's cap of six.
+fn long_query() -> Query {
+    let words = "developer tool already exists before coding developer agent";
+    Query {
+        idea: words.to_string(),
+        keywords: words.split(' ').map(str::to_string).collect(),
+    }
+}
+
+const GITHUB_ALL_TERMS: &str =
+    "developer tool already exists before coding developer agent in:description,readme";
+const GITHUB_ANY_TERM: &str =
+    "developer OR already OR exists OR before OR coding OR agent in:name,description";
+
+fn github_repos(names: &[&str]) -> ResponseTemplate {
+    let items: Vec<_> = names
+        .iter()
+        .map(|n| {
+            json!({ "full_name": n, "description": "A repo.",
+                    "html_url": format!("https://github.com/{n}"), "stargazers_count": 1 })
+        })
+        .collect();
+    ResponseTemplate::new(200).set_body_json(json!({ "items": items }))
+}
+
+async fn mount_github(server: &MockServer, q: &str, response: ResponseTemplate, calls: u64) {
+    Mock::given(method("GET"))
+        .and(path("/search/repositories"))
+        .and(query_param("q", q))
+        .and(query_param("per_page", "50"))
+        .respond_with(response)
+        .expect(calls)
+        .mount(server)
+        .await;
+}
+
+fn names(matches: &[Match]) -> Vec<&str> {
+    matches.iter().map(|m| m.name.as_str()).collect()
+}
+
+#[tokio::test]
+async fn github_merges_the_all_terms_and_any_term_searches() {
+    let server = MockServer::start().await;
+    mount_github(&server, GITHUB_ALL_TERMS, github_repos(&["a/a", "b/b"]), 1).await;
+    mount_github(&server, GITHUB_ANY_TERM, github_repos(&["b/b", "c/c"]), 1).await;
+
+    let matches = github_for(&server).search(&long_query()).await.unwrap();
+    assert_eq!(names(&matches), ["a/a", "b/b", "c/c"]);
+}
+
+#[tokio::test]
+async fn github_keeps_one_search_when_the_other_fails() {
+    for (failing, working) in [
+        (GITHUB_ALL_TERMS, GITHUB_ANY_TERM),
+        (GITHUB_ANY_TERM, GITHUB_ALL_TERMS),
+    ] {
+        let server = MockServer::start().await;
+        mount_github(&server, failing, ResponseTemplate::new(403), 1).await;
+        mount_github(&server, working, github_repos(&["a/a"]), 1).await;
+
+        let matches = github_for(&server).search(&long_query()).await.unwrap();
+        assert_eq!(names(&matches), ["a/a"], "failing: {failing}");
+    }
+}
+
+#[tokio::test]
+async fn github_partial_results_are_not_cached() {
+    let server = MockServer::start().await;
+    mount_github(&server, GITHUB_ALL_TERMS, github_repos(&["a/a"]), 2).await;
+    mount_github(&server, GITHUB_ANY_TERM, ResponseTemplate::new(503), 2).await;
+
+    let dir = std::env::temp_dir().join(format!("patent-github-partial-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    // A fresh adapter per search, as separate runs of the CLI would have.
+    for _ in 0..2 {
+        let cache = ResultCache::new(dir.clone(), DEFAULT_TTL);
+        let src = CachedSource::new(Box::new(github_for(&server)), cache);
+        assert_eq!(names(&src.search(&long_query()).await.unwrap()), ["a/a"]);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 // ---------------------------------------------------------------------------

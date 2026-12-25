@@ -73,7 +73,7 @@ cargo install patent
 
 **Ollama** (optional) powers the LLM verdict — install from [ollama.com](https://ollama.com), then `ollama pull qwen3.5`. Use `--fast` to skip it entirely.
 
-**GitHub token** (optional) — set `GITHUB_TOKEN` to raise the search rate limit from 10 to 30 requests/minute.
+**GitHub token** (optional) — set `GITHUB_TOKEN` to raise the search rate limit from 10 to 30 requests/minute. Each run uses two.
 
 ## Usage
 
@@ -136,6 +136,16 @@ Precedence: CLI flag > environment variable > config file > built-in default.
 | `2` | Saturated |
 
 (Usage errors and unreachable backends exit non-zero as well.)
+
+## Use with coding agents
+
+Coding agents tend to write a tool that already exists. The [`patent` skill](skills/patent/SKILL.md) makes yours search first, name the closest match, and ask before it builds:
+
+```bash
+npx skills add r14dd/patent
+```
+
+It needs `patent` itself [installed](#install) too.
 
 ## Use as a library
 
