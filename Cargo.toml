@@ -79,7 +79,7 @@ dirs = "7"
 toml = "1.1"
 
 # Ranking (M3) — semantic embeddings, model downloads on first run
-fastembed = "7"
+fastembed = "8"
 
 # TUI (M5)
 ratatui = "0.30"
