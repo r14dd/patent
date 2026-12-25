@@ -9,11 +9,14 @@ Search for prior art before writing the first file of a new tool. Finish with ei
 
 ## 1. Search
 
+Search twice, because a tool described in other words is easily missed:
+
 ```bash
-patent "<what the tool does, in one plain sentence>" --fast --json --limit 20
+patent "<the job, in the user's words>" --fast --json --limit 20
+patent "<the category, in the words a rival's README would open with>" --fast --json --limit 20
 ```
 
-Describe the job, in words its users would use, and leave out the project's name and any private details: the words go to public search APIs.
+For "show which folders take up the most space", the second is "disk usage analyzer with a terminal interface". Leave the project's name and any private details out of both: the words go to public search APIs.
 
 - The process exits 0 for open, 1 for crowded and 2 for saturated. With JSON on stdout, 1 and 2 are answers, not failures.
 - The first run downloads a 90 MB embedding model. Later runs take about ten seconds.
@@ -21,9 +24,9 @@ Describe the job, in words its users would use, and leave out the project's name
 
 ## 2. Judge the matches
 
-The verdict only counts similar descriptions, so the matches are the evidence. Read the names and descriptions of all 20, and shortlist those that do the same job for the same kind of user.
+The verdict only counts similar descriptions, so the matches are the evidence. Read the names and descriptions of all 40, and shortlist those that do the same job for the same kind of user.
 
-If the shortlist is empty, search once more with different words: a rival described in other terms is often missed the first time. Name any well-known tool you already know of too, since the search can miss it.
+Add any well-known tool you already know of, since the search can miss it.
 
 Open the README of the best one to three candidates and check them against what the user needs. This step is done when each candidate has a one-line reason it fits or falls short.
 
