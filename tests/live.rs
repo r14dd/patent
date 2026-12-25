@@ -164,6 +164,20 @@ live!(
     dated: true
 );
 
+// Too many terms for one repo to contain, so this is empty unless GitHub
+// accepts the any-term query.
+live!(
+    live_github_long_idea,
+    GitHub::new(client()),
+    SourceId::GitHub,
+    "a terminal viewer for csv files with sorting, filtering, plotting and fuzzy search",
+    &[
+        "terminal", "viewer", "csv", "files", "sorting", "filtering", "plotting", "fuzzy", "search",
+        "zebra", "marmalade"
+    ],
+    dated: true
+);
+
 live!(
     live_npm,
     Npm::new(client()),
