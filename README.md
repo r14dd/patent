@@ -123,7 +123,13 @@ api_key  = "sk-..."
 
 Precedence: CLI flag > environment variable > config file > built-in default.
 
-> **Privacy:** with `--api-base`, your search query is sent to that remote server to generate the verdict. The default local Ollama backend — and `--fast`, which skips the LLM entirely — keep everything on your machine.
+## What leaves your machine
+
+- **Search words** go to GitHub, Hacker News and the package registries picked for your idea, either as you typed them or cut down to keywords. Leave out anything private. With `GITHUB_TOKEN` set, the token is sent to GitHub's API and nowhere else.
+- **The embedding model** (about 90 MB) is downloaded from Hugging Face on the first run. Ranking then happens on your machine.
+- **The verdict** is written by Ollama on your machine, or skipped with `--fast`. With `--api-base`, your idea and the top matches (names, descriptions, links) go to that server, along with your API key if you set one.
+
+Search results, including the words you searched for, are saved in your user cache directory under `patent/results` and reused for 24 hours. They stay on disk until you delete them. `--no-cache` skips saved results and searches again. There is no telemetry.
 
 ## Exit codes
 
@@ -153,6 +159,8 @@ claude plugin install find-existing@r14dd
 ```
 
 It needs `patent` itself [installed](#install) too.
+
+The skill is a text file of instructions, with no code or hooks of its own. It has your agent run `patent` with `--fast --json` three times, each with a different wording of the job, then open the READMEs of the closest one to three matches. The three wordings go to the public services listed under [What leaves your machine](#what-leaves-your-machine), and the skill tells the agent to leave out project names and private details. With `--fast`, no language model is called, so nothing goes to an `--api-base` server either.
 
 ## Use as a library
 

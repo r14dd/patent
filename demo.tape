@@ -23,7 +23,7 @@ Set Theme "Dracula"
 # Let the prompt settle before typing.
 Sleep 1s
 
-Type `patent "interactive cli to kill whatever's on a port"`
+Type `patent "fuzzy finder for searching files and text in the terminal"`
 Sleep 600ms
 Enter
 
