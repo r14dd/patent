@@ -1,5 +1,5 @@
 ---
-name: patent
+name: find-existing
 description: Check whether a tool already exists before writing it. Use first, before any code, when the user asks to build, make or write a new command line tool, library, plugin, extension or MCP server, however small, or asks whether an idea already exists.
 ---
 

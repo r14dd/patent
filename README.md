@@ -139,10 +139,17 @@ Precedence: CLI flag > environment variable > config file > built-in default.
 
 ## Use with coding agents
 
-Coding agents tend to write a tool that already exists. The [`patent` skill](skills/patent/SKILL.md) makes yours search first, name the closest match, and ask before it builds:
+Coding agents tend to write a tool that already exists. The [`find-existing` skill](skills/find-existing/SKILL.md) makes yours search first, name the closest match, and ask before it builds:
 
 ```bash
 npx skills add r14dd/patent
+```
+
+In Claude Code you can install it as a plugin instead:
+
+```bash
+claude plugin marketplace add r14dd/patent
+claude plugin install find-existing@r14dd
 ```
 
 It needs `patent` itself [installed](#install) too.
