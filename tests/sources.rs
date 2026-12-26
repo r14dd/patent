@@ -474,6 +474,12 @@ const GITHUB_ALL_TERMS: &str =
 const GITHUB_ANY_TERM: &str =
     "developer OR already OR exists OR before OR coding OR agent in:name,description";
 
+/// The any-term search again, over topics too, for repos under a year old.
+fn github_recent() -> String {
+    let since = (time::OffsetDateTime::now_utc() - time::Duration::days(365)).date();
+    format!("{GITHUB_ANY_TERM},topics created:>{since}")
+}
+
 fn github_repos(names: &[&str]) -> ResponseTemplate {
     let items: Vec<_> = names
         .iter()
@@ -486,10 +492,11 @@ fn github_repos(names: &[&str]) -> ResponseTemplate {
 }
 
 async fn mount_github(server: &MockServer, q: &str, response: ResponseTemplate, calls: u64) {
+    let per_page = if q.contains("created:") { "100" } else { "50" };
     Mock::given(method("GET"))
         .and(path("/search/repositories"))
         .and(query_param("q", q))
-        .and(query_param("per_page", "50"))
+        .and(query_param("per_page", per_page))
         .respond_with(response)
         .expect(calls)
         .mount(server)
@@ -501,24 +508,26 @@ fn names(matches: &[Match]) -> Vec<&str> {
 }
 
 #[tokio::test]
-async fn github_merges_the_all_terms_and_any_term_searches() {
+async fn github_merges_its_three_searches() {
     let server = MockServer::start().await;
     mount_github(&server, GITHUB_ALL_TERMS, github_repos(&["a/a", "b/b"]), 1).await;
     mount_github(&server, GITHUB_ANY_TERM, github_repos(&["b/b", "c/c"]), 1).await;
+    mount_github(&server, &github_recent(), github_repos(&["c/c", "d/d"]), 1).await;
 
     let matches = github_for(&server).search(&long_query()).await.unwrap();
-    assert_eq!(names(&matches), ["a/a", "b/b", "c/c"]);
+    assert_eq!(names(&matches), ["a/a", "b/b", "c/c", "d/d"]);
 }
 
 #[tokio::test]
-async fn github_keeps_one_search_when_the_other_fails() {
-    for (failing, working) in [
-        (GITHUB_ALL_TERMS, GITHUB_ANY_TERM),
-        (GITHUB_ANY_TERM, GITHUB_ALL_TERMS),
-    ] {
+async fn github_keeps_the_searches_that_work_when_one_fails() {
+    let recent = github_recent();
+    let queries = [GITHUB_ALL_TERMS, GITHUB_ANY_TERM, recent.as_str()];
+    for failing in queries {
         let server = MockServer::start().await;
         mount_github(&server, failing, ResponseTemplate::new(403), 1).await;
-        mount_github(&server, working, github_repos(&["a/a"]), 1).await;
+        for working in queries.into_iter().filter(|q| *q != failing) {
+            mount_github(&server, working, github_repos(&["a/a"]), 1).await;
+        }
 
         let matches = github_for(&server).search(&long_query()).await.unwrap();
         assert_eq!(names(&matches), ["a/a"], "failing: {failing}");
@@ -529,7 +538,8 @@ async fn github_keeps_one_search_when_the_other_fails() {
 async fn github_partial_results_are_not_cached() {
     let server = MockServer::start().await;
     mount_github(&server, GITHUB_ALL_TERMS, github_repos(&["a/a"]), 2).await;
-    mount_github(&server, GITHUB_ANY_TERM, ResponseTemplate::new(503), 2).await;
+    mount_github(&server, GITHUB_ANY_TERM, github_repos(&["a/a"]), 2).await;
+    mount_github(&server, &github_recent(), ResponseTemplate::new(503), 2).await;
 
     let dir = std::env::temp_dir().join(format!("patent-github-partial-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);

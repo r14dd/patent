@@ -17,6 +17,14 @@ const DEFAULT_BASE_URL: &str = "https://api.github.com";
 /// than five `AND`/`OR`/`NOT` operators, so six terms is the most it accepts.
 const ANY_TERM_KEYWORDS: usize = 6;
 
+/// Results per search. The recent search takes GitHub's maximum: measured on 10
+/// tools only it found, 4 sat below the 50th result.
+const PAGE: &str = "50";
+const RECENT_PAGE: &str = "100";
+
+/// How far back the recent search looks.
+const RECENT_DAYS: i64 = 365;
+
 /// Searches GitHub repositories.
 #[derive(Debug, Clone)]
 pub struct GitHub {
@@ -24,7 +32,7 @@ pub struct GitHub {
     base_url: String,
     /// Personal access token, if `GITHUB_TOKEN` was set. Lifts the rate limit.
     token: Option<String>,
-    /// Set once a search returned only one of its two result lists.
+    /// Set once a search lost one of its result lists.
     partial: Arc<AtomicBool>,
 }
 
@@ -64,7 +72,7 @@ impl GitHub {
     }
 
     /// Run one repository search for the raw GitHub query `q`.
-    async fn search_repositories(&self, q: &str) -> Result<Vec<Match>> {
+    async fn search_repositories(&self, q: &str, per_page: &str) -> Result<Vec<Match>> {
         let url = format!("{}/search/repositories", self.base_url);
 
         // No `sort`: GitHub then orders by its default "best match" (text
@@ -77,7 +85,7 @@ impl GitHub {
             .client
             .get(&url)
             .header(reqwest::header::ACCEPT, "application/vnd.github+json")
-            .query(&[("q", q), ("per_page", "50")]);
+            .query(&[("q", q), ("per_page", per_page)]);
         if let Some(token) = &self.token {
             request = request.bearer_auth(token);
         }
@@ -141,7 +149,8 @@ struct Repo {
 
 /// A repo has to contain every plain search term, so a long idea finds mostly
 /// repos with huge READMEs and misses short on-topic ones. This matches any of
-/// the longest keywords against the name and description instead.
+/// the longest keywords against the name and description instead. Callers can
+/// append further `in:` fields and qualifiers.
 fn any_term_query(keywords: &[String]) -> Option<String> {
     let mut unique: Vec<String> = Vec::new();
     for k in keywords {
@@ -169,23 +178,32 @@ impl SourceAdapter for GitHub {
     async fn search(&self, query: &Query) -> Result<Vec<Match>> {
         let all_terms = format!("{} in:description,readme", query.keywords.join(" "));
         let Some(any_term) = any_term_query(&query.keywords) else {
-            return self.search_repositories(&all_terms).await;
+            return self.search_repositories(&all_terms, PAGE).await;
         };
+        // Older repos fill both lists above, so a tool from the last year
+        // rarely makes either.
+        let since = (freshness::now() - time::Duration::days(RECENT_DAYS)).date();
+        let recent = format!("{any_term},topics created:>{since}");
 
-        let (all, any) = tokio::join!(
-            self.search_repositories(&all_terms),
-            self.search_repositories(&any_term),
+        let (all, any, recent) = tokio::join!(
+            self.search_repositories(&all_terms, PAGE),
+            self.search_repositories(&any_term, PAGE),
+            self.search_repositories(&recent, RECENT_PAGE),
         );
-        match (all, any) {
-            (Ok(mut matches), Ok(more)) => {
-                matches.extend(more);
-                Ok(super::dedup(matches))
+        let mut found = Vec::new();
+        let mut failed = Vec::new();
+        for list in [all, any, recent] {
+            match list {
+                Ok(matches) => found.push(matches),
+                Err(e) => failed.push(e),
             }
-            (Ok(matches), Err(_)) | (Err(_), Ok(matches)) => {
-                self.partial.store(true, Ordering::Relaxed);
-                Ok(matches)
-            }
-            (Err(e), Err(_)) => Err(e),
         }
+        if found.is_empty() {
+            return Err(failed.swap_remove(0));
+        }
+        if !failed.is_empty() {
+            self.partial.store(true, Ordering::Relaxed);
+        }
+        Ok(super::dedup(found.into_iter().flatten().collect()))
     }
 }

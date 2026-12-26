@@ -12,9 +12,11 @@
 
 - **GitHub search finds short, on-topic repos it used to miss.** Alongside the
   search that needs every keyword, a second one matches any of the six longest
-  against repo names and descriptions, and the two lists are merged. A search
-  now spends two GitHub requests. If one of them fails the other's results are
-  kept, and that partial result is not cached
+  against repo names and descriptions, and the lists are merged
+- **GitHub search finds new tools.** A third search covers only repos created in
+  the last year, by the same keywords plus topics, because older repos fill the
+  other two lists. A search now spends three GitHub requests. If one fails, the
+  others' results are kept, and that partial result is not cached
 
 ## [0.15.0]
 
