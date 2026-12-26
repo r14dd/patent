@@ -167,8 +167,8 @@ async fn main() -> anyhow::Result<()> {
     if let Some(base) = &api_base {
         if !args.fast {
             eprintln!(
-                "note: --api-base sends your search query to {base} to generate the verdict; \
-                 the default local Ollama backend and --fast keep it on your machine."
+                "note: --api-base sends your idea and its top matches to {base} to generate the \
+                 verdict; with local Ollama or --fast the verdict is made on your machine."
             );
         }
     }
