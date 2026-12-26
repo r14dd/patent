@@ -73,7 +73,7 @@ cargo install patent
 
 **Ollama** (optional) powers the LLM verdict — install from [ollama.com](https://ollama.com), then `ollama pull qwen3.5`. Use `--fast` to skip it entirely.
 
-**GitHub token** (optional) — set `GITHUB_TOKEN` to raise the search rate limit from 10 to 30 requests/minute. Each run uses two.
+**GitHub token** (optional) — set `GITHUB_TOKEN` to raise the search rate limit from 10 to 30 requests/minute. Each run uses three.
 
 ## Usage
 
