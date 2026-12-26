@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **The agent skill installs as a Claude Code plugin.** Run
+  `claude plugin marketplace add r14dd/patent`, then
+  `claude plugin install find-existing@r14dd`
+
+### Changed
+
+- **The agent skill is now called `find-existing`.** It was `patent`, which
+  people searching for skills read as legal patents. The program keeps its
+  name. If you installed the old skill, remove it and run
+  `npx skills add r14dd/patent` again
+
 ## [0.16.0]
 
 ### Added

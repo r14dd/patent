@@ -1,0 +1,12 @@
+{
+  "name": "r14dd",
+  "owner": { "name": "Riad Mukhtarov" },
+  "description": "Tools for coding agents by r14dd.",
+  "plugins": [
+    {
+      "name": "find-existing",
+      "source": "./",
+      "description": "Checks whether a tool already exists before your agent writes a new one. Needs the patent command line tool."
+    }
+  ]
+}

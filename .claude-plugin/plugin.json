@@ -1,0 +1,8 @@
+{
+  "name": "find-existing",
+  "description": "Checks whether a tool already exists before your agent writes a new one. Needs the patent command line tool.",
+  "author": { "name": "Riad Mukhtarov" },
+  "homepage": "https://github.com/r14dd/patent#use-with-coding-agents",
+  "repository": "https://github.com/r14dd/patent",
+  "license": "MIT OR Apache-2.0"
+}
