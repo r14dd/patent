@@ -12,23 +12,23 @@ Search for prior art before writing the first file of a new tool. Finish with ei
 Search three times, because a tool described in other words is easily missed:
 
 ```bash
-patent "<the job, in the user's words>" --fast --json --limit 30
-patent "<the tagline>" --fast --json --limit 30
-patent "<the keywords>" --fast --json --limit 30
+patent "<the job, in the user's words>" --fast --json --limit 20
+patent "<the tagline>" --fast --json --limit 20
+patent "<the keywords>" --fast --json --limit 20
 ```
 
 - **Tagline:** the one-line GitHub description a rival would write for itself. Name the concrete platform, file format, protocol or product it works with, what it does to it, and the form it takes (CLI, terminal UI, VS Code extension, MCP server, agent skill, library).
-- **Keywords:** the two or three bare words any tool for this job must have in its description, most specific first, no filler.
+- **Keywords:** the three bare words any tool for this job is most likely to have in its description, most specific first, no filler. Each needs three letters or more: `patent` ignores shorter ones such as "ui" and rejects a search left with fewer than three.
 
 For "show which folders take up the most space", the tagline is "Terminal UI disk usage analyzer that scans folders and lists the largest" and the keywords are "disk usage analyzer". Leave the project's name and any private details out of all three: the words go to public search APIs.
 
-- The process exits 0 for open, 1 for crowded and 2 for saturated. With JSON on stdout, 1 and 2 are answers, not failures.
+- The process exits 0 for open, 1 for crowded and 2 for saturated. With JSON on stdout, 1 and 2 are answers, not failures. With none, the search did not run: read the error, reword and repeat it.
 - The first run downloads a 90 MB embedding model. Later runs take about ten seconds.
 - `patent: command not found`: ask the user to install it, with the command for their system from https://github.com/r14dd/patent#install.
 
 ## 2. Judge the matches
 
-The verdict only counts similar descriptions, so the matches are the evidence. Read the names and descriptions of all 90, and shortlist those that do the same job for the same kind of user.
+The verdict only counts similar descriptions, so the matches are the evidence. Read the names and descriptions of all 60, and shortlist those that do the same job for the same kind of user.
 
 Add any well-known tool you already know of, since the search can miss it.
 
