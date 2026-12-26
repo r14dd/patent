@@ -10,13 +10,16 @@
 
 ### Changed
 
-- **GitHub search finds short, on-topic repos it used to miss.** Alongside the
-  search that needs every keyword, a second one matches any of the six longest
-  against repo names and descriptions, and the lists are merged
+- **GitHub search finds short, on-topic repos it used to miss.** The search that
+  needs every keyword now uses only the three longest, and looks in names and
+  topics too. A second one matches any of the six longest against repo names and
+  descriptions, and the lists are merged
 - **GitHub search finds new tools.** A third search covers only repos created in
   the last year, by the same keywords plus topics, because older repos fill the
-  other two lists. A search now spends three GitHub requests. If one fails, the
-  others' results are kept, and that partial result is not cached
+  other two lists
+- **Each GitHub search reads 100 results, up from 50.** A run now spends three
+  GitHub requests. If one fails, the others' results are kept, and that partial
+  result is not cached
 
 ## [0.15.0]
 

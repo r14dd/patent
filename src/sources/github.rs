@@ -17,10 +17,12 @@ const DEFAULT_BASE_URL: &str = "https://api.github.com";
 /// than five `AND`/`OR`/`NOT` operators, so six terms is the most it accepts.
 const ANY_TERM_KEYWORDS: usize = 6;
 
-/// Results per search. The recent search takes GitHub's maximum: measured on 10
-/// tools only it found, 4 sat below the 50th result.
-const PAGE: &str = "50";
-const RECENT_PAGE: &str = "100";
+/// Keywords in the all-terms search. A repo has to contain every one of them, so
+/// a whole sentence of keywords matches almost nothing on topic.
+const ALL_TERM_KEYWORDS: usize = 3;
+
+/// Results per search, GitHub's maximum. A deeper list costs no extra request.
+const PAGE: &str = "100";
 
 /// How far back the recent search looks.
 const RECENT_DAYS: i64 = 365;
@@ -72,20 +74,19 @@ impl GitHub {
     }
 
     /// Run one repository search for the raw GitHub query `q`.
-    async fn search_repositories(&self, q: &str, per_page: &str) -> Result<Vec<Match>> {
+    async fn search_repositories(&self, q: &str) -> Result<Vec<Match>> {
         let url = format!("{}/search/repositories", self.base_url);
 
         // No `sort`: GitHub then orders by its default "best match" (text
         // relevance) rather than raw stars, so a low-star but on-topic repo
         // isn't buried below the page window by popular-but-less-relevant ones.
         // rank.rs does the final semantic ordering; popularity stays an
-        // informational signal (Match.popularity), not a gate on inclusion. A
-        // wider page (50) deepens the candidate pool for the long tail.
+        // informational signal (Match.popularity), not a gate on inclusion.
         let mut request = self
             .client
             .get(&url)
             .header(reqwest::header::ACCEPT, "application/vnd.github+json")
-            .query(&[("q", q), ("per_page", per_page)]);
+            .query(&[("q", q), ("per_page", PAGE)]);
         if let Some(token) = &self.token {
             request = request.bearer_auth(token);
         }
@@ -147,18 +148,28 @@ struct Repo {
     pushed_at: Option<String>,
 }
 
-/// A repo has to contain every plain search term, so a long idea finds mostly
-/// repos with huge READMEs and misses short on-topic ones. This matches any of
-/// the longest keywords against the name and description instead. Callers can
-/// append further `in:` fields and qualifiers.
-fn any_term_query(keywords: &[String]) -> Option<String> {
+/// The keywords without repeats, in their original order.
+fn unique(keywords: &[String]) -> Vec<String> {
     let mut unique: Vec<String> = Vec::new();
     for k in keywords {
         if !unique.contains(k) {
             unique.push(k.clone());
         }
     }
-    let terms = super::narrowed(&unique, ANY_TERM_KEYWORDS).replace(' ', " OR ");
+    unique
+}
+
+/// Repos containing all of the longest keywords, in any field.
+fn all_terms_query(unique: &[String]) -> String {
+    let terms = super::narrowed(unique, ALL_TERM_KEYWORDS);
+    format!("{terms} in:name,description,topics,readme")
+}
+
+/// The all-terms search favours repos with huge READMEs and misses short
+/// on-topic ones. This matches any of the longest keywords against the name and
+/// description instead. Callers can append further `in:` fields and qualifiers.
+fn any_term_query(unique: &[String]) -> Option<String> {
+    let terms = super::narrowed(unique, ANY_TERM_KEYWORDS).replace(' ', " OR ");
     (!terms.is_empty()).then(|| format!("{terms} in:name,description"))
 }
 
@@ -176,9 +187,10 @@ impl SourceAdapter for GitHub {
     }
 
     async fn search(&self, query: &Query) -> Result<Vec<Match>> {
-        let all_terms = format!("{} in:description,readme", query.keywords.join(" "));
-        let Some(any_term) = any_term_query(&query.keywords) else {
-            return self.search_repositories(&all_terms, PAGE).await;
+        let keywords = unique(&query.keywords);
+        let all_terms = all_terms_query(&keywords);
+        let Some(any_term) = any_term_query(&keywords) else {
+            return self.search_repositories(&all_terms).await;
         };
         // Older repos fill both lists above, so a tool from the last year
         // rarely makes either.
@@ -186,9 +198,9 @@ impl SourceAdapter for GitHub {
         let recent = format!("{any_term},topics created:>{since}");
 
         let (all, any, recent) = tokio::join!(
-            self.search_repositories(&all_terms, PAGE),
-            self.search_repositories(&any_term, PAGE),
-            self.search_repositories(&recent, RECENT_PAGE),
+            self.search_repositories(&all_terms),
+            self.search_repositories(&any_term),
+            self.search_repositories(&recent),
         );
         let mut found = Vec::new();
         let mut failed = Vec::new();

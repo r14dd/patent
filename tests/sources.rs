@@ -321,11 +321,14 @@ async fn github_sends_query_and_user_agent() {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
         .and(path("/search/repositories"))
-        .and(query_param("q", "async runtime in:description,readme"))
+        .and(query_param(
+            "q",
+            "async runtime in:name,description,topics,readme",
+        ))
         // #31: no `sort` param (GitHub defaults to best-match relevance, not
-        // raw stars) and a wider page so low-star on-topic repos can surface.
+        // raw stars) and the widest page so low-star on-topic repos can surface.
         .and(query_param_is_missing("sort"))
-        .and(query_param("per_page", "50"))
+        .and(query_param("per_page", "100"))
         .and(header_exists("user-agent"))
         .respond_with(ResponseTemplate::new(200).set_body_json(github_body()))
         .expect(1)
@@ -469,8 +472,8 @@ fn long_query() -> Query {
     }
 }
 
-const GITHUB_ALL_TERMS: &str =
-    "developer tool already exists before coding developer agent in:description,readme";
+/// The three longest keywords, all required.
+const GITHUB_ALL_TERMS: &str = "developer already exists in:name,description,topics,readme";
 const GITHUB_ANY_TERM: &str =
     "developer OR already OR exists OR before OR coding OR agent in:name,description";
 
@@ -492,11 +495,10 @@ fn github_repos(names: &[&str]) -> ResponseTemplate {
 }
 
 async fn mount_github(server: &MockServer, q: &str, response: ResponseTemplate, calls: u64) {
-    let per_page = if q.contains("created:") { "100" } else { "50" };
     Mock::given(method("GET"))
         .and(path("/search/repositories"))
         .and(query_param("q", q))
-        .and(query_param("per_page", per_page))
+        .and(query_param("per_page", "100"))
         .respond_with(response)
         .expect(calls)
         .mount(server)
