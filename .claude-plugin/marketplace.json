@@ -6,7 +6,7 @@
     {
       "name": "find-existing",
       "source": "./",
-      "description": "Checks whether a tool already exists before your agent writes a new one. Needs the patent command line tool."
+      "description": "Checks whether a tool already exists before your agent writes a new one. Offers to install the patent command line tool if it is missing."
     }
   ]
 }

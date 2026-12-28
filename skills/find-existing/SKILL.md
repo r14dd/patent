@@ -24,7 +24,13 @@ For "show which folders take up the most space", the tagline is "Terminal UI dis
 
 - The process exits 0 for open, 1 for crowded and 2 for saturated. With JSON on stdout, 1 and 2 are answers, not failures. With none, the search did not run: read the error, reword and repeat it.
 - The first run downloads a 90 MB embedding model. Later runs take about ten seconds.
-- `patent: command not found`: ask the user to install it, with the command for their system from https://github.com/r14dd/patent#install.
+- `patent: command not found`: try `~/.cargo/bin/patent`, where the installer puts it. If that is missing too, tell the user the search needs the `patent` command line tool, show them this command and ask whether to run it:
+
+  ```bash
+  curl --proto '=https' --tlsv1.2 -LsSf https://github.com/r14dd/patent/releases/latest/download/patent-installer.sh | sh
+  ```
+
+  Run it only after a yes. Then search with `~/.cargo/bin/patent`, because the open shell won't find the short name yet. It works on Macs with Apple silicon, Linux, and Windows in Git Bash. On an Intel Mac, or if it fails, give the user https://github.com/r14dd/patent#install and ask whether to go on without the search.
 
 ## 2. Judge the matches
 

@@ -158,7 +158,7 @@ claude plugin marketplace add r14dd/patent
 claude plugin install find-existing@r14dd
 ```
 
-It needs `patent` itself [installed](#install) too.
+It runs `patent` itself. If that isn't installed yet, the skill has your agent offer to install it, and wait for your yes.
 
 The skill is a text file of instructions, with no code or hooks of its own. It has your agent run `patent` with `--fast --json` three times, each with a different wording of the job, then open the READMEs of the closest one to three matches. The three wordings go to the public services listed under [What leaves your machine](#what-leaves-your-machine), and the skill tells the agent to leave out project names and private details. With `--fast`, no language model is called, so nothing goes to an `--api-base` server either.
 

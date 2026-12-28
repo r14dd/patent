@@ -7,6 +7,8 @@
 - **The agent skill installs as a Claude Code plugin.** Run
   `claude plugin marketplace add r14dd/patent`, then
   `claude plugin install find-existing@r14dd`
+- **The agent skill offers to install `patent` when it is missing.** Your agent
+  shows the command and runs it only after you say yes
 
 ### Changed
 
