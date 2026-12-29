@@ -1581,7 +1581,7 @@ async fn maven_maps_artifacts_into_matches() {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
         .and(path("/solrsearch/select"))
-        .and(query_param("q", "async runtime"))
+        .and(query_param("q", "*async* AND *runtime*"))
         .respond_with(ResponseTemplate::new(200).set_body_json(maven_body()))
         .mount(&server)
         .await;
@@ -1617,7 +1617,7 @@ async fn maven_ignores_version_count_when_mapping_results() {
     });
     Mock::given(method("GET"))
         .and(path("/solrsearch/select"))
-        .and(query_param("q", "async runtime"))
+        .and(query_param("q", "*async* AND *runtime*"))
         .respond_with(ResponseTemplate::new(200).set_body_json(body))
         .mount(&server)
         .await;
@@ -3781,9 +3781,9 @@ async fn hacker_news_narrows_when_the_idea_and_full_query_are_empty() {
 async fn maven_narrows_all_the_way_to_a_single_keyword() {
     let server = MockServer::start().await;
     for empty in [
-        "ide code spell syntax mistakes",
-        "spell syntax mistakes",
-        "syntax mistakes",
+        "*ide* AND *code* AND *spell* AND *syntax* AND *mistakes*",
+        "*spell* AND *syntax* AND *mistakes*",
+        "*syntax* AND *mistakes*",
     ] {
         Mock::given(method("GET"))
             .and(path("/solrsearch/select"))
@@ -3797,7 +3797,7 @@ async fn maven_narrows_all_the_way_to_a_single_keyword() {
     }
     Mock::given(method("GET"))
         .and(path("/solrsearch/select"))
-        .and(query_param("q", "mistakes"))
+        .and(query_param("q", "*mistakes*"))
         .respond_with(ResponseTemplate::new(200).set_body_json(maven_body()))
         .expect(1)
         .mount(&server)

@@ -1,4 +1,7 @@
-//! Maven Central source — `GET https://search.maven.org/solrsearch/select`.
+//! Maven Central source — `GET https://central.sonatype.com/solrsearch/select`.
+//!
+//! The older `search.maven.org` host answers a query it has not seen before
+//! only after 25 s or more, past every timeout here.
 //!
 //! The search API returns artifact coordinates but no descriptions, so the
 //! artifact name is the main signal for ranking.
@@ -17,7 +20,7 @@ use crate::freshness;
 use crate::model::{Match, Query, Source};
 use crate::Result;
 
-const DEFAULT_BASE_URL: &str = "https://search.maven.org";
+const DEFAULT_BASE_URL: &str = "https://central.sonatype.com";
 
 #[derive(Debug, Clone)]
 pub struct Maven {
@@ -33,6 +36,17 @@ impl Maven {
     pub fn with_base_url(client: reqwest::Client, base_url: String) -> Self {
         Self { client, base_url }
     }
+}
+
+/// `scss gradle` as `*scss* AND *gradle*`. The host answers 400 to words that
+/// are only separated by spaces, and without the wildcards a word has to be a
+/// whole group or artifact id.
+fn solr_query(terms: &str) -> String {
+    terms
+        .split_whitespace()
+        .map(|t| format!("*{t}*"))
+        .collect::<Vec<_>>()
+        .join(" AND ")
 }
 
 #[derive(Debug, Deserialize)]
@@ -72,7 +86,8 @@ impl SourceAdapter for Maven {
         // narrow all the way down to a single keyword to come back with
         // anything; the noise that lets in is dropped by similarity ranking.
         let mut matches = Vec::new();
-        for q in super::narrowing_candidates(query, 1) {
+        for candidate in super::narrowing_candidates(query, 1) {
+            let q = solr_query(&candidate);
             let body: SolrResponse = self
                 .client
                 .get(&url)

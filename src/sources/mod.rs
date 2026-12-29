@@ -183,6 +183,9 @@ fn detect_sources(idea: &str) -> HashSet<S> {
     // Both are language-agnostic, so they apply to every query.
     s.insert(S::GitHub);
     s.insert(S::HackerNews);
+    // nixpkgs packages tools of every language, and it is the one catalog whose
+    // search reads a whole sentence of keywords against the descriptions.
+    s.insert(S::Nixpkgs);
 
     // ── Explicit language / ecosystem mentions ──────────────────────────
     if idea_contains(idea, &["rust", "crate", "cargo"]) {
@@ -248,10 +251,6 @@ fn detect_sources(idea: &str) -> HashSet<S> {
     if idea_contains(idea, &["haskell", "cabal", "hackage", "ghc", "stack"]) {
         s.insert(S::Hackage);
     }
-    if idea_contains(idea, &["nix", "nixos", "nixpkgs", "flake"]) {
-        s.insert(S::Nixpkgs);
-    }
-
     if idea_contains(
         idea,
         &[
@@ -353,7 +352,18 @@ fn detect_sources(idea: &str) -> HashSet<S> {
     ) {
         add(&mut s, &[S::DockerHub, S::Go]);
     }
-    if idea_contains(idea, &["vscode", "extension", "plugin", "ide", "editor"]) {
+    if idea_contains(
+        idea,
+        &[
+            "vscode",
+            "vs code",
+            "visual studio code",
+            "extension",
+            "plugin",
+            "ide",
+            "editor",
+        ],
+    ) {
         add(&mut s, &[S::VsCodeMarketplace, S::Npm, S::JetBrains]);
     }
     if idea_contains(
@@ -376,9 +386,9 @@ fn detect_sources(idea: &str) -> HashSet<S> {
     }
 
     // ── Fallback: no signal at all → broad sweep ────────────────────────
-    // The always-on GitHub + Hacker News aren't enough on their own; if no
+    // The always-on sources aren't enough on their own; if no
     // language/domain branch matched, add the 3 biggest registries.
-    const ALWAYS_ON: usize = 2; // GitHub + Hacker News
+    const ALWAYS_ON: usize = 3; // GitHub + Hacker News + nixpkgs
     if s.len() <= ALWAYS_ON {
         add(&mut s, &[S::Npm, S::PyPI, S::CratesIo]);
     }

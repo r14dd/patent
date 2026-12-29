@@ -11,7 +11,7 @@ use crate::Result;
 
 const DEFAULT_BASE_URL: &str = "https://search.nixos.org";
 const CHANNEL: &str = "unstable";
-const MAX_RESULTS: usize = 20;
+const MAX_RESULTS: usize = 100;
 
 /// The backend is not open to anonymous clients — it rejects unauthenticated
 /// requests with `401`. These are the read-only credentials that
@@ -78,6 +78,11 @@ struct EsPackage {
 /// AUR and GitHub ~50). A *reached* source that is always empty is worse than a
 /// failing one — it feeds a falsely-clean verdict instead of being surfaced as
 /// "not reached".
+///
+/// For the same reason the description outweighs the name, where the frontend
+/// does the opposite: an idea says what a tool does, not what it is called. No
+/// analyzer is named, so the terms are stemmed the way the descriptions were
+/// ("commits" finds "commit").
 fn build_es_query(terms: &str, size: usize) -> serde_json::Value {
     serde_json::json!({
         "from": 0,
@@ -90,13 +95,12 @@ fn build_es_query(terms: &str, size: usize) -> serde_json::Value {
                     "multi_match": {
                         "type": "cross_fields",
                         "query": terms,
-                        "analyzer": "whitespace",
                         "auto_generate_synonyms_phrase_query": false,
                         "operator": "or",
                         "fields": [
-                            "package_attr_name^9",
-                            "package_pname^6",
-                            "package_description^1.3",
+                            "package_attr_name^1",
+                            "package_pname^1",
+                            "package_description^3",
                             "package_longDescription^1"
                         ]
                     }

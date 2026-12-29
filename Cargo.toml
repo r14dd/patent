@@ -57,7 +57,7 @@ futures = "0.3"
 async-trait = "0.1"
 
 # HTTP + serialization
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "rustls-native-certs", "query"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "gzip", "rustls", "rustls-native-certs", "query"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
