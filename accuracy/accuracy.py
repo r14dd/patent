@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""How often is `patent` right? `accuracy.py run` saves one JSON per idea in runs/, `accuracy.py score` reads them."""
-import json, os, re, subprocess, sys, time, urllib.request
+"""How often is `patent` right? `accuracy.py run NAME` saves one JSON per idea in runs/NAME/, `accuracy.py score NAME` reads them."""
+import argparse, hashlib, json, os, re, subprocess, sys, time, urllib.request
 from fnmatch import fnmatch
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RUNS = HERE / "runs"
-IDEAS = json.loads((HERE / "ideas.json").read_text())
 SEEN = 50  # what a user sees by default
 
 
@@ -18,31 +16,41 @@ def quota():
         return json.load(r)["resources"]["search"]
 
 
-def run():
+def run(ideas, runs, exe, mode):
     """One idea at a time, without a GitHub token: a run needs 3 searches and GitHub allows 10 a minute."""
-    RUNS.mkdir(exist_ok=True)
+    runs.mkdir(parents=True, exist_ok=True)
+    version = subprocess.run([exe, "--version"], capture_output=True, text=True, check=True).stdout.strip()
+    build = {"version": version, "sha256": hashlib.sha256(Path(exe).read_bytes()).hexdigest(), "mode": mode}
+    about = runs / "build.txt"
+    if about.exists() and json.loads(about.read_text()) != build:
+        sys.exit(f"{runs} holds runs of another build or mode: {about.read_text()}")
+    about.write_text(json.dumps(build))
     env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_TOKEN", "GH_TOKEN")}
-    exe = str(HERE.parent / "target/release/patent")
-    for n, i in enumerate(IDEAS, 1):
-        out = RUNS / f"{i['id']}.json"
+    for n, i in enumerate(ideas, 1):
+        out = runs / f"{i['id']}.json"
         if out.exists():
             continue
         while (before := quota())["remaining"] < 6:
             time.sleep(max(2, before["reset"] - time.time() + 1))
         start = time.time()
-        p = subprocess.run([exe, i["idea"], "--fast", "--json", "--no-cache", "--limit", "1000"],
-                           env=env, capture_output=True, text=True, timeout=300)
+        cmd = [exe, i["idea"], "--fast", "--json", "--no-cache", "--limit", "1000"]
+        if mode == "keyword-only":
+            cmd.append("--keyword-only")
+        try:
+            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            p = subprocess.CompletedProcess(cmd, None, "", "no answer in 300 s")
         seconds = round(time.time() - start, 1)
         try:
             after = quota()
         except (OSError, ValueError) as e:  # never lose a finished run over this
             after = str(e)
-        rec = {"id": i["id"], "idea": i["idea"], "at": int(start), "seconds": seconds, "exit": p.returncode,
+        rec = {"id": i["id"], "idea": i["idea"], "at": int(start), **build, "seconds": seconds, "exit": p.returncode,
                "github_before": before, "github_after": after, "stderr": p.stderr, "stdout": p.stdout}
         tmp = out.with_suffix(".tmp")
         tmp.write_text(json.dumps(rec, ensure_ascii=False))
         tmp.rename(out)
-        print(f"{n}/{len(IDEAS)} {i['id']} exit {p.returncode} {seconds}s", flush=True)
+        print(f"{n}/{len(ideas)} {i['id']} exit {p.returncode} {seconds}s", flush=True)
         time.sleep(max(0, 20 - (time.time() - start)))
 
 
@@ -77,16 +85,19 @@ def hit(i, m):
     return norm(m["url"]) in ["github.com/" + r.lower() for r in i["accept"].get("github", [])]
 
 
-def score():
-    real, none = [], []
+def score(ideas, runs):
+    real, none, failed, thin = [], [], [], []
     tally = {}
-    for i in IDEAS:
-        rec = json.loads((RUNS / f"{i['id']}.json").read_text())
+    for i in ideas:
+        rec = json.loads((runs / f"{i['id']}.json").read_text())
         try:
             o = json.loads(rec["stdout"])
-        except ValueError:
-            sys.exit(f"{i['id']}: no usable output, exit {rec['exit']}: {rec['stderr'][-300:]}")
+        except ValueError:  # the user got no answer, so for a real tool this is a miss
+            failed.append(f"{i['id']}: exit {rec['exit']}: {rec['stderr'][-300:]}")
+            o = {"verdict": {"level": "no answer", "sources_failed": list(i.get("accept", {})), "sources_checked": []}, "matches": []}
         level, v = o["verdict"]["level"], o["verdict"]
+        if (rows := sum(m["source"] == "github" for m in o["matches"])) <= 200:
+            thin.append(f"{i['id']} {rows}")
         if not i["exists"]:
             none.append((i, level, o["matches"][:1]))
             continue
@@ -127,5 +138,19 @@ def score():
         print(f"  {s}: " + "; ".join(f"{k} {len(x)} ({', '.join(x)})" for k, x in d.items()))
 
 
+    if failed:
+        print("\nNo usable output:\n  " + "\n  ".join(failed))
+    if thin:
+        print("\n200 GitHub results or fewer, so one of its searches may have been refused: " + ", ".join(thin))
+
+
 if __name__ == "__main__":
-    {"run": run, "score": score}[sys.argv[1]]()
+    a = argparse.ArgumentParser(description=__doc__)
+    a.add_argument("do", choices=["run", "score"])
+    a.add_argument("name", help="folder in runs/, one per build and mode")
+    a.add_argument("--ideas", type=Path, default=HERE / "ideas.json")
+    a.add_argument("--bin", default=str(HERE.parent / "target/release/patent"))
+    a.add_argument("--mode", choices=["fast", "keyword-only"], default="fast")
+    a = a.parse_args()
+    ideas, runs = json.loads(a.ideas.read_text()), HERE / "runs" / a.name
+    run(ideas, runs, a.bin, a.mode) if a.do == "run" else score(ideas, runs)

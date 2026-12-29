@@ -1,0 +1,1572 @@
+[
+ {
+  "id": "glsl-std140-offset-checker",
+  "idea": "I need to compare my GLSL uniform block with the matching C struct and find where the memory layouts don't line up.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "matma: game math library for Vulkan with std140/std430 layout helpers and GPU packing, but it does not compare a GLSL uniform block against a C/C++ struct or report offset mismatches."
+ },
+ {
+  "id": "terevintosoftware.aadappregistry.tool",
+  "idea": "A .NET helper that creates Azure AD application registrations for me, following its own opinionated conventions.",
+  "exists": true,
+  "home": "nuget",
+  "page": "https://www.nuget.org/packages/TerevintoSoftware.AadAppRegistry.Tool",
+  "does": "An opinionated .NET tool to facilitate the creation of Azure AD App Registrations. Read the README in the GitHub project for information on usage.",
+  "stars": null,
+  "accept": {
+   "nuget": [
+    "TerevintoSoftware.AadAppRegistry.Tool"
+   ]
+  }
+ },
+ {
+  "id": "oxirush-nas",
+  "idea": "I need a Rust library to decode, validate, and rebuild 5G and 4G phone-to-core-network messages.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/oxirush-nas",
+  "does": "5G (5GS) and 4G LTE (EPS) NAS messages in Rust (3GPP TS 24.501 and TS 24.301, Release 19): decode, build, validate and encode every message, edit it as JSON, and protect it with NAS security. no_std.",
+  "stars": 20,
+  "accept": {
+   "github": [
+    "linouxis9/oxirush-nas"
+   ],
+   "crates-io": [
+    "oxirush-nas"
+   ]
+  }
+ },
+ {
+  "id": "reactive-thread",
+  "idea": "I want to write event-driven data flows using ordinary step-by-step code and plain threads.",
+  "exists": true,
+  "home": "hackage",
+  "page": "https://hackage.haskell.org/package/reactive-thread",
+  "does": "Reactive programming via imperative threads. Reactive programming with threads.",
+  "stars": 0,
+  "accept": {
+   "github": [
+    "strager/reactive-thread"
+   ],
+   "hackage": [
+    "reactive-thread"
+   ]
+  }
+ },
+ {
+  "id": "aws_test_dump",
+  "idea": "save and restore DynamoDB table rows and S3 files so local development has realistic sample data",
+  "exists": true,
+  "home": "rubygems",
+  "page": "https://rubygems.org/gems/aws_test_dump",
+  "does": "simple script for dumping and restoring aws test data for local testing",
+  "stars": 0,
+  "accept": {
+   "github": [
+    "DanHanson82/ruby-aws-test-dump"
+   ],
+   "rubygems": [
+    "aws_test_dump"
+   ]
+  }
+ },
+ {
+  "id": "hpa-flap-window-detector",
+  "idea": "I want to find periods in my autoscaler logs where replica counts rapidly bounce up and down.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "@hazeljs/predictive-scaling: Predictive auto-scaling for HazelJS with traffic forecasting and proactive HPA adjustments, but it does not analyze HPA event CSVs for flapping windows."
+ },
+ {
+  "id": "doppler-dsp",
+  "idea": "I need a portable C library for filters, FFTs, and resampling that I can also call from Python.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/doppler-dsp/",
+  "does": "Practical, portable, performant digital signal processing.",
+  "stars": 3,
+  "accept": {
+   "github": [
+    "doppler-dsp/doppler"
+   ],
+   "pypi": [
+    "doppler-dsp"
+   ]
+  }
+ },
+ {
+  "id": "react-debounce-render",
+  "idea": "I want a React component to update less often when its props change rapidly, by waiting for changes to settle.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/react-debounce-render",
+  "does": "A React Higher Order component that wraps your React Components and debounces their rendering. Uses lodash.debounce under the hood.",
+  "stars": 174,
+  "accept": {
+   "github": [
+    "podefr/react-debounce-render"
+   ],
+   "npm": [
+    "react-debounce-render"
+   ]
+  }
+ },
+ {
+  "id": "plc-tag-multi-writer-finder",
+  "idea": "I need to find controller variables that get assigned from several spots in my automation code, with each writer's location.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "krusailor44-afk/Studio5000-MCP (github): cross-references offline L5X projects, but the listing doesn't say it reports multiple writers of a tag; plceye (PLC code smell detector for L5X/PLCopen) is the other possible partial match."
+ },
+ {
+  "id": "aa-killtracker",
+  "idea": "I want my game group's chat server to post filtered ship loss reports from Alliance Auth automatically.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/aa-killtracker/",
+  "does": "Track the killmails that matter to you on Discord. Built for Alliance Auth.",
+  "stars": 0,
+  "accept": {
+   "github": [
+    "AllianceAuth-Apps/aa-killtracker"
+   ],
+   "pypi": [
+    "aa-killtracker"
+   ]
+  }
+ },
+ {
+  "id": "i18n-key-untested-finder",
+  "idea": "show which text strings in my translation file no test ever checks, so I know what has zero coverage",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "prosoftdev999/i18n-contract-closure: validates locale keys and translation coverage via automated tests, but does not list locale keys that no test file references."
+ },
+ {
+  "id": "android-manifest-permission-diff",
+  "idea": "Show me which app permissions and exported components changed between two release builds.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "jetbrains ReleaseKit: pre-upload checks that compare a built app bundle against Play Console answers. It does not diff two builds' manifests, so it is only a partial match."
+ },
+ {
+  "id": "zyn",
+  "idea": "I need a Rust library that lets me write procedural macro output as templates, with reusable parts and clear error reporting.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/zyn",
+  "does": "A proc macro framework with templates, composable elements, and built-in diagnostics",
+  "stars": 197,
+  "accept": {
+   "github": [
+    "aacebo/zyn"
+   ],
+   "crates-io": [
+    "zyn"
+   ]
+  }
+ },
+ {
+  "id": "tls-clienthello-cipher-diff",
+  "idea": "Need to compare two saved TLS client hello summaries against a server cipher policy to see which handshakes will fail or downgrade.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "cipherrun: a Rust TLS/SSL scanner that audits a server's cipher configuration, but it does not diff saved client ClientHello summaries against a policy."
+ },
+ {
+  "id": "cookies",
+  "idea": "python module to read request headers and write response headers that set browser values, rfc 6265 style",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/cookies/",
+  "does": "Friendlier RFC 6265-compliant cookie parser/renderer",
+  "stars": 31,
+  "accept": {
+   "github": [
+    "sashahart/cookies"
+   ],
+   "pypi": [
+    "cookies"
+   ],
+   "nixpkgs": [
+    "cookies"
+   ]
+  }
+ },
+ {
+  "id": "notary-log-summarizer",
+  "idea": "I want a deduplicated list of rejected files with plain fix hints from a failed macOS notarization JSON log.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "notarize-mcp (npm): local MCP server and skill for Apple notarization and Gatekeeper debugging; it does not parse notary JSON logs into a deduplicated issue list."
+ },
+ {
+  "id": "saxy",
+  "idea": "need an elixir library to read large xml files piece by piece without loading them whole",
+  "exists": true,
+  "home": "hex",
+  "page": "https://hex.pm/packages/saxy",
+  "does": "Saxy is an XML parser and encoder in Elixir that focuses on speed and standard compliance.",
+  "stars": 295,
+  "accept": {
+   "github": [
+    "qcam/saxy"
+   ],
+   "hex": [
+    "saxy"
+   ]
+  }
+ },
+ {
+  "id": "vscode-office",
+  "idea": "open spreadsheets, documents and slide decks in VS Code and edit markdown visually",
+  "exists": true,
+  "home": "vscode-marketplace",
+  "page": "https://marketplace.visualstudio.com/items?itemName=cweijan.vscode-office",
+  "does": "View word, excel, powerpoint files and using WYSIWYG editor for markdown.",
+  "stars": 1767,
+  "accept": {
+   "github": [
+    "cweijan/vscode-office"
+   ],
+   "vscode-marketplace": [
+    "cweijan.vscode-office"
+   ],
+   "npm": [
+    "vscode-office"
+   ]
+  }
+ },
+ {
+  "id": "stacktrace-parser",
+  "idea": "I want to break JavaScript error call details from browsers or Node into structured entries, one per line.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/stacktrace-parser",
+  "does": "Parses every stack trace into a nicely formatted array of hashes.",
+  "stars": 118,
+  "accept": {
+   "github": [
+    "errwischt/stacktrace-parser"
+   ],
+   "npm": [
+    "stacktrace-parser"
+   ]
+  }
+ },
+ {
+  "id": "scarletbook",
+  "idea": "I need a Rust library to pull album and track titles out of SACD disc images.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/scarletbook",
+  "does": "Clean-room reader for Super Audio CD (Scarletbook) disc images",
+  "stars": 2,
+  "accept": {
+   "github": [
+    "dsd-toolbox/scarletbook-rs"
+   ],
+   "crates-io": [
+    "scarletbook"
+   ]
+  }
+ },
+ {
+  "id": "nest-debug-panel",
+  "idea": "I want a dashboard in my NestJS app that shows each request's slow database queries, N+1 problems, outgoing calls and exceptions.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/nest-debug-panel",
+  "does": "Debug panel for NestJS — request inspector & profiler with a built-in dashboard: SQL queries, N+1 detection, Redis, HTTP calls, exceptions, memory and a per-request timeline.",
+  "stars": 6,
+  "accept": {
+   "github": [
+    "rakibulislam8226/nest-debug-panel"
+   ],
+   "npm": [
+    "nest-debug-panel"
+   ]
+  }
+ },
+ {
+  "id": "conventional-commits",
+  "idea": "need a php tool that helps me write and validate git commit messages in a standard format",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/ramsey/conventional-commits",
+  "does": ":yo_yo: A PHP library for creating and validating commit messages according to the Conventional Commits specification. Includes a CaptainHook plugin!",
+  "stars": 192,
+  "accept": {
+   "github": [
+    "ramsey/conventional-commits"
+   ],
+   "packagist": [
+    "ramsey/conventional-commits"
+   ]
+  }
+ },
+ {
+  "id": "jeaf-generator-project",
+  "idea": "I want to turn diagram models into Java code so I can skip writing repetitive boilerplate by hand.",
+  "exists": true,
+  "home": "maven",
+  "page": "https://central.sonatype.com/artifact/com.anaptecs.jeaf.generator/jeaf-generator-project",
+  "does": "JEAF Generator can be used to generate different kinds of classes from UML Models and thus speed up and professionalize software development.",
+  "stars": 6,
+  "accept": {
+   "github": [
+    "anaptecs/jeaf-generator"
+   ],
+   "maven": [
+    "com.anaptecs.jeaf.generator:jeaf-generator-project"
+   ]
+  }
+ },
+ {
+  "id": "http-serve",
+  "idea": "quick zero-config server for a folder of files that compresses responses and falls back for missing routes in single-page apps",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/http-serve",
+  "does": "Command-line http server with gzipping and fallback support",
+  "stars": 5,
+  "accept": {
+   "github": [
+    "dkarmalita/http-serve"
+   ],
+   "npm": [
+    "http-serve"
+   ]
+  }
+ },
+ {
+  "id": "vscode-bicep",
+  "idea": "I want my editor to understand Bicep so I can write infrastructure files with proper language support.",
+  "exists": true,
+  "home": "vscode-marketplace",
+  "page": "https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-bicep",
+  "does": "Bicep language support for Visual Studio Code",
+  "stars": 3670,
+  "accept": {
+   "github": [
+    "Azure/bicep"
+   ],
+   "vscode-marketplace": [
+    "ms-azuretools.vscode-bicep"
+   ],
+   "hacker-news": [
+    "42947348"
+   ],
+   "nixpkgs": [
+    "bicep",
+    "bicep-lsp",
+    "vscode-extension-ms-azuretools-vscode-bicep"
+   ],
+   "aur": [
+    "bicep",
+    "bicep-bin",
+    "bicep-langserver-bin"
+   ]
+  }
+ },
+ {
+  "id": "fgh",
+  "idea": "Keep all my locally cloned GitHub repos sorted into folders by owner and language on disk.",
+  "exists": true,
+  "home": "go",
+  "page": "https://pkg.go.dev/github.com/gleich/fgh",
+  "does": "📁 Automate the lifecycle and organization of your cloned GitHub repositories",
+  "stars": 150,
+  "accept": {
+   "github": [
+    "gleich/fgh"
+   ],
+   "go": [
+    "github.com/gleich/fgh"
+   ]
+  }
+ },
+ {
+  "id": "neuralfoil",
+  "idea": "I want a quick Python library for airfoil aerodynamics, covering any angle and a wide Reynolds number range.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/neuralfoil/",
+  "does": "NeuralFoil is an airfoil aerodynamics analysis tool using physics-informed machine learning, in pure Python/NumPy.",
+  "stars": 527,
+  "accept": {
+   "github": [
+    "peterdsharpe/NeuralFoil"
+   ],
+   "pypi": [
+    "NeuralFoil",
+    "neuralfoil"
+   ],
+   "nixpkgs": [
+    "neuralfoil"
+   ]
+  }
+ },
+ {
+  "id": "slog",
+  "idea": "Looking for a Rust logging library with structured, contextual logs that can be composed from add-on pieces.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/slog",
+  "does": "Structured, extensible, composable logging for Rust",
+  "stars": 1707,
+  "accept": {
+   "github": [
+    "slog-rs/slog"
+   ],
+   "crates-io": [
+    "slog"
+   ]
+  }
+ },
+ {
+  "id": "rotation-coverage-gap-finder",
+  "idea": "Shows gaps in retained log files where I can't investigate, comparing logrotate settings against files actually on the server.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "librespace/logrotate: a logrotate container that rotates, compresses, and mails system logs. It runs rotation but does not analyze retained files for uncovered time spans."
+ },
+ {
+  "id": "mutation-survivor-operator-report",
+  "idea": "Rank the code changes my test suite fails to catch, grouped by change type and by function, to find weak spots.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "matthiasdebernardini/mutation-killing-orchestrator: triages cargo-mutants survivors by real-world impact and writes killing tests, but does not group survivors into a ranked operator/function table"
+ },
+ {
+  "id": "home-assistant",
+  "idea": "Helm chart that deploys an automation hub for smart devices on Kubernetes and keeps itself current automatically.",
+  "exists": true,
+  "home": "artifact-hub",
+  "page": "https://artifacthub.io/packages/helm/helm-hass/home-assistant",
+  "does": "Automatically Updated Helm Chart for Home Assistant",
+  "stars": 355,
+  "accept": {
+   "github": [
+    "pajikos/home-assistant-helm-chart"
+   ],
+   "artifact-hub": [
+    "*/home-assistant",
+    "helm-hass/home-assistant"
+   ]
+  }
+ },
+ {
+  "id": "numpy",
+  "idea": "I need fast array math with N-dimensional arrays, broadcasting, and linear algebra inside Python.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/numpy/",
+  "does": "Fundamental package for array computing in Python",
+  "stars": 33798,
+  "accept": {
+   "github": [
+    "numpy/numpy"
+   ],
+   "pypi": [
+    "numpy"
+   ],
+   "hacker-news": [
+    "14510451",
+    "14561993",
+    "15701108",
+    "15703001",
+    "15707956",
+    "17596728",
+    "18956574",
+    "31870409",
+    "34046434",
+    "37888827",
+    "39742526",
+    "40697960",
+    "40701202",
+    "40706192",
+    "44309089",
+    "8280788"
+   ],
+   "homebrew": [
+    "numpy"
+   ],
+   "nixpkgs": [
+    "numpy"
+   ],
+   "aur": [
+    "pypy3-numpy",
+    "python-numpy-git",
+    "python-numpy-mkl",
+    "python-numpy-mkl-bin",
+    "python-numpy-mkl-tbb",
+    "python-numpy1",
+    "python2-numpy"
+   ]
+  }
+ },
+ {
+  "id": "passkeys",
+  "idea": "I want passwordless sign-in for my Laravel web app so users can log in with fingerprint or face unlock.",
+  "exists": true,
+  "home": "packagist",
+  "page": "https://packagist.org/packages/laravel/passkeys",
+  "does": "Passwordless authentication using WebAuthn/passkeys for Laravel",
+  "stars": 120,
+  "accept": {
+   "github": [
+    "laravel/passkeys-server"
+   ],
+   "packagist": [
+    "laravel/passkeys"
+   ]
+  }
+ },
+ {
+  "id": "erlang_ds",
+  "idea": "Let my code read and update values the same way whether it holds maps, proplists, or dicts.",
+  "exists": true,
+  "home": "hex",
+  "page": "https://hex.pm/packages/erlang_ds",
+  "does": "Work with common erlang data structures (map, dict, proplist, etc)",
+  "stars": 11,
+  "accept": {
+   "github": [
+    "choptastic/erlang_ds"
+   ],
+   "hex": [
+    "erlang_ds"
+   ]
+  }
+ },
+ {
+  "id": "fixture-fk-insert-order-checker",
+  "idea": "I want to find SQL seed script inserts that reference rows before they exist, so my test data loads cleanly.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "Prathamesh0923/schema-aware-test-data-forge: introspects a PostgreSQL schema and generates seed data in dependency order, but it creates new data rather than checking an existing seed script's insert order."
+ },
+ {
+  "id": "ack",
+  "idea": "I want a grep-like search tool built for people writing code, to look through my source files.",
+  "exists": true,
+  "home": "homebrew",
+  "page": "https://formulae.brew.sh/formula/ack",
+  "does": "Search tool like grep, but optimized for programmers",
+  "stars": null,
+  "accept": {
+   "homebrew": [
+    "ack"
+   ],
+   "nixpkgs": [
+    "ack"
+   ],
+   "aur": [
+    "ack"
+   ]
+  }
+ },
+ {
+  "id": "egress-traffic-matrix-pricer",
+  "idea": "Estimate monthly cloud data transfer costs from a CSV of region-to-region traffic using each provider's price table and free tiers.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "MichaelChileshe/aws-data-transfer-cost-forensics: Terraform-based analysis of measured AWS data-transfer bytes (NAT, cross-AZ, inter-Region, internet), traced via VPC Flow Logs and Athena; it works from observed traffic, not a planned CSV matrix with a price table."
+ },
+ {
+  "id": "dbunit-extractor",
+  "idea": "IntelliJ plugin that turns rows I select from a database query into XML test datasets I can paste into a file.",
+  "exists": true,
+  "home": "jetbrains",
+  "page": "https://plugins.jetbrains.com/plugin/7958-dbunit-extractor",
+  "does": "DbUnit Extractor - copy selected rows from SQL Console as DbUnit XML. Authors Pawel Mozdzonek Robert Kapala Marcus Bauer Timo Rohrberg Liudmila Kornilova Source code and documentation github.com/kT...",
+  "stars": 27,
+  "accept": {
+   "github": [
+    "kTT/dbunit-extractor"
+   ],
+   "jetbrains": [
+    "7958-dbunit-extractor"
+   ]
+  }
+ },
+ {
+  "id": "backstage",
+  "idea": "I want a developer portal with a central software catalog, templates for new projects, and docs, all in one place.",
+  "exists": true,
+  "home": "artifact-hub",
+  "page": "https://artifacthub.io/packages/helm/backstage/backstage",
+  "does": "A Helm chart for deploying a Backstage application",
+  "stars": 35133,
+  "accept": {
+   "github": [
+    "backstage/backstage"
+   ],
+   "artifact-hub": [
+    "*/backstage",
+    "backstage/backstage"
+   ]
+  }
+ },
+ {
+  "id": "gltf-lod-chain-sanity-checker",
+  "idea": "Before importing my 3D model, I want to check that its glTF detail levels are consistent and get progressively simpler.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "gltf-validator: generic glTF 2.0 asset validator; it has no LOD-chain checks for triangle-count ordering, bounding-box consistency, or material-slot matching."
+ },
+ {
+  "id": "androidsnooper",
+  "idea": "I want to capture and inspect the HTTP requests and responses my Android app makes through OkHttp in debug builds.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/jainsahab/AndroidSnooper",
+  "does": "Android library to record the network calls through the interceptor mechanism of the http clients.",
+  "stars": 169,
+  "accept": {
+   "github": [
+    "jainsahab/AndroidSnooper"
+   ],
+   "hacker-news": [
+    "14070616"
+   ]
+  }
+ },
+ {
+  "id": "ocr-lang-pack-advisor",
+  "idea": "I have scanned PDFs in several languages and want to pick the text recognition data and flag pages likely to misread.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "Shoukhin777/unlimitedbd-multilingual-ocr: runs a selected local Tesseract with bounded language selection and parses TSV word confidences, but it does not sample pages, recommend packs, or flag per-page risk."
+ },
+ {
+  "id": "cargo-packager",
+  "idea": "rust tool to turn my built executable into installers for macos, linux and windows like dmg, deb, msi and appimage",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/cargo-packager",
+  "does": "Executable packager and bundler distributed as a CLI and library.",
+  "stars": 529,
+  "accept": {
+   "github": [
+    "crabnebula-dev/cargo-packager"
+   ],
+   "crates-io": [
+    "cargo-packager"
+   ],
+   "aur": [
+    "cargo-packager",
+    "cargo-packager-git"
+   ]
+  }
+ },
+ {
+  "id": "webhook-signature-mismatch-probe",
+  "idea": "I want to test a provider's HMAC digest against my raw request body and secret to see which signing variant matches.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "standardwebhooks (crates-io/npm): creates and verifies webhook signatures under one known scheme; it does not try HMAC variants to discover which one matches."
+ },
+ {
+  "id": "desert",
+  "idea": "Turn stored data back into Python objects without repeating the same schema code for each dataclass.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/desert/",
+  "does": "Deserialize to objects while staying DRY",
+  "stars": 161,
+  "accept": {
+   "github": [
+    "python-desert/desert"
+   ],
+   "pypi": [
+    "desert"
+   ],
+   "aur": [
+    "python-desert"
+   ]
+  }
+ },
+ {
+  "id": "spark-history",
+  "idea": "I need to look back at logs from my earlier Spark jobs to see what went wrong.",
+  "exists": true,
+  "home": "artifact-hub",
+  "page": "https://artifacthub.io/packages/helm/inseefrlab/spark-history",
+  "does": "Spark history help you to review logs of your spark applications.",
+  "stars": null,
+  "accept": {
+   "artifact-hub": [
+    "*/spark-history",
+    "inseefrlab/spark-history"
+   ]
+  }
+ },
+ {
+  "id": "extensions-recommendation-prune",
+  "idea": "I need to find dead or renamed recommended VS Code extensions in our team's workspace config and swap in replacements.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "@vscode/vsce-sign (npm): signs and verifies VS Code extension packages; it does not check extensions.json recommendations against marketplace status."
+ },
+ {
+  "id": "nodatime.testing",
+  "idea": "I need a fake controllable clock and a fixed-transition time zone for unit tests of my .NET date code.",
+  "exists": true,
+  "home": "nuget",
+  "page": "https://www.nuget.org/packages/NodaTime.Testing",
+  "does": "Provides extra types which may be useful when testing code which uses Noda Time, such as a fake programmable implementation of IClock and a time zone which has a fixed transition. These types are a...",
+  "stars": null,
+  "accept": {
+   "nuget": [
+    "NodaTime.Testing"
+   ]
+  }
+ },
+ {
+  "id": "config-validation-processor-java8",
+  "idea": "I want compile-time checks that catch mistakes in my Spring configuration classes while building my Java 8 project.",
+  "exists": true,
+  "home": "maven",
+  "page": "https://central.sonatype.com/artifact/com.github.pellaton.config-validation-processor/config-validation-processor-java8",
+  "does": "A Java 8 annotation processor to validate Spring @Configuration classes",
+  "stars": null,
+  "accept": {
+   "maven": [
+    "com.github.pellaton.config-validation-processor:config-validation-processor-java8"
+   ]
+  }
+ },
+ {
+  "id": "espeakbox",
+  "idea": "I want a small web server that turns text into spoken audio files",
+  "exists": true,
+  "home": "go",
+  "page": "https://pkg.go.dev/github.com/parente/espeakbox",
+  "does": "Text-to-speech server in a small (17.2 MB) Docker image",
+  "stars": 137,
+  "accept": {
+   "github": [
+    "parente/espeakbox"
+   ],
+   "go": [
+    "github.com/parente/espeakbox"
+   ],
+   "docker-hub": [
+    "parente/espeakbox"
+   ],
+   "hacker-news": [
+    "8886260"
+   ]
+  }
+ },
+ {
+  "id": "async-log",
+  "idea": "Rust helper that stamps each message with task and thread IDs so concurrent events from a runtime can be told apart.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/async-log",
+  "does": "Async tracing capabilities for the log crate.",
+  "stars": 96,
+  "accept": {
+   "github": [
+    "async-rs/async-log",
+    "rustasync/async-log"
+   ],
+   "crates-io": [
+    "async-log"
+   ]
+  }
+ },
+ {
+  "id": "probe-restart-cause-auditor",
+  "idea": "I want to see whether my Kubernetes containers were killed by health check timeouts instead of real app crashes.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "Kubernetes Missing Readiness/Liveness Probe Companion (jetbrains): warns when workload manifests lack readiness or liveness probes, but does not analyze restart events or separate probe-caused restarts from crashes."
+ },
+ {
+  "id": "rosbag-clock-offset-estimator",
+  "idea": "I have two ROS 2 bag recordings from separate machines and need to measure the clock offset and drift between them.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "github SouparnaChatterjee/camera_jitter_and_clock_sync: measures timestamp jitter, drift and offset in KITTI camera, LiDAR and IMU streams, but not by matching two machines' bag recordings on header stamps."
+ },
+ {
+  "id": "motion",
+  "idea": "animate elements in React or plain JavaScript with springs, gestures, and scroll-linked effects",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/motion",
+  "does": "An animation library for JavaScript and React.",
+  "stars": 37625,
+  "accept": {
+   "github": [
+    "motiondivision/motion"
+   ],
+   "npm": [
+    "motion"
+   ],
+   "hacker-news": [
+    "47985849"
+   ]
+  }
+ },
+ {
+  "id": "dns-ttl-cutover-planner",
+  "idea": "Plan DNS TTL reductions before scheduled cutovers so caches expire on time and stale records don't linger during cloud moves.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "AmaraFlint94158/logistics-dns-cutover-ttl-cutover-logistics-typescript: a typed DNS cutover service that uses short TTLs and stores rollback data, but it does not calculate dated TTL-lowering steps ahead of a cutover."
+ },
+ {
+  "id": "tunit",
+  "idea": "I want a fast .NET test framework that finds tests at compile time, runs them in parallel, and supports Native AOT.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/thomhurst/TUnit",
+  "does": "A modern, fast and flexible .NET testing framework",
+  "stars": 3997,
+  "accept": {
+   "github": [
+    "thomhurst/TUnit"
+   ],
+   "nuget": [
+    "TUnit"
+   ]
+  }
+ },
+ {
+  "id": "gradle-docker-plugin",
+  "idea": "Want my Gradle build to start my compose file's containers before bootRun and integration tests, then stop them.",
+  "exists": true,
+  "home": "maven",
+  "page": "https://central.sonatype.com/artifact/com.ekino.oss.gradle.plugin/gradle-docker-plugin",
+  "does": "Docker plugin applying some configuration for your builds",
+  "stars": 2,
+  "accept": {
+   "github": [
+    "ekino/gradle-docker-plugin"
+   ],
+   "maven": [
+    "com.ekino.oss.gradle.plugin:gradle-docker-plugin"
+   ]
+  }
+ },
+ {
+  "id": "mirrord",
+  "idea": "I want to test my local app against live services in a Kubernetes cluster without deploying it.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/metalbear-co/mirrord",
+  "does": "Run any process, on your machine or in an AI agent's environment, as if it were a pod in your Kubernetes cluster: real env vars, DNS, network, traffic.",
+  "stars": 5478,
+  "accept": {
+   "github": [
+    "metalbear-co/mirrord"
+   ],
+   "hacker-news": [
+    "30466985",
+    "31633481",
+    "33813778"
+   ],
+   "aur": [
+    "mirrord"
+   ]
+  }
+ },
+ {
+  "id": "stash-orphan-check",
+  "idea": "Find saved work in my git repo that could be silently deleted by garbage collection.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "github Vinayak0090/git-undo: surfaces recoverable states including dropped stashes for restoring, but does not check live stashes whose base commit is unreachable and at risk of gc."
+ },
+ {
+  "id": "lurgle.logging",
+  "idea": "need a ready-made .NET setup that sends app messages to the console, a file, an external server, and masks sensitive data",
+  "exists": true,
+  "home": "nuget",
+  "page": "https://www.nuget.org/packages/Lurgle.Logging",
+  "does": "Log library that accelerates getting projects up and running with Serilog. Log to Console, File, Event Log, Seq, and Splunk!",
+  "stars": 3,
+  "accept": {
+   "github": [
+    "MattMofDoom/Lurgle.Logging"
+   ],
+   "nuget": [
+    "Lurgle.Logging"
+   ]
+  }
+ },
+ {
+  "id": "react-i18next",
+  "idea": "I need React components to show translated text in several languages without hardcoding strings.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/react-i18next",
+  "does": "react-i18next connects i18next to React: useTranslation and Trans in your components, the same translation files and t() as everywhere else.",
+  "stars": 10082,
+  "accept": {
+   "github": [
+    "i18next/react-i18next"
+   ],
+   "npm": [
+    "react-i18next"
+   ],
+   "hacker-news": [
+    "15728882"
+   ]
+  }
+ },
+ {
+  "id": "code-beautifier",
+  "idea": "I want to neatly reformat my stylesheet files inside VS Code with adjustable indentation settings.",
+  "exists": true,
+  "home": "vscode-marketplace",
+  "page": "https://marketplace.visualstudio.com/items?itemName=michelemelluso.code-beautifier",
+  "does": "Beautify css, sass and less code (extension for Visual Studio Code)",
+  "stars": 19,
+  "accept": {
+   "github": [
+    "mike7515/code-beautifier"
+   ],
+   "vscode-marketplace": [
+    "michelemelluso.code-beautifier"
+   ]
+  }
+ },
+ {
+  "id": "rename-threshold-probe",
+  "idea": "I want to see which moved files git only pairs as renames at certain similarity levels, so big refactor diffs show moves correctly.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "symtrace: a deterministic AST-based semantic diff engine. It compares code structurally, not by sweeping git's -M rename-similarity thresholds, so it does not do this job."
+ },
+ {
+  "id": "q-i",
+  "idea": "I want a readable, colored way to print big nested JavaScript objects in Node.js while debugging.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/sapegin/q-i",
+  "does": "Node.js objects inspector with color highlighting",
+  "stars": 63,
+  "accept": {
+   "github": [
+    "sapegin/q-i"
+   ],
+   "npm": [
+    "q-i"
+   ]
+  }
+ },
+ {
+  "id": "rsync",
+  "idea": "I need a fast way to copy only changed files to or from remote machines and local folders.",
+  "exists": true,
+  "home": "homebrew",
+  "page": "https://formulae.brew.sh/formula/rsync",
+  "does": "Utility that provides fast incremental file transfer",
+  "stars": 5455,
+  "accept": {
+   "github": [
+    "RsyncProject/rsync"
+   ],
+   "hacker-news": [
+    "48342705",
+    "48400589",
+    "50153581"
+   ],
+   "homebrew": [
+    "rsync"
+   ],
+   "nixpkgs": [
+    "rrsync",
+    "rsync"
+   ],
+   "aur": [
+    "rsync-git"
+   ]
+  }
+ },
+ {
+  "id": "appsmith",
+  "idea": "Build internal admin panels and dashboards on top of many databases and web services.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/appsmithorg/appsmith",
+  "does": "Platform to build admin panels, internal tools, and dashboards. Integrates with 25+ databases and any API.",
+  "stars": 41438,
+  "accept": {
+   "github": [
+    "appsmithorg/appsmith"
+   ],
+   "hacker-news": [
+    "24245165",
+    "24840355"
+   ]
+  }
+ },
+ {
+  "id": "ffmpeg@7",
+  "idea": "I need one command-line toolkit to play, capture, transcode and broadcast my sound and video files.",
+  "exists": true,
+  "home": "homebrew",
+  "page": "https://formulae.brew.sh/formula/ffmpeg@7",
+  "does": "Play, record, convert, and stream audio and video",
+  "stars": null,
+  "accept": {
+   "homebrew": [
+    "ffmpeg@7"
+   ],
+   "nixpkgs": [
+    "ffmpeg_7",
+    "ffmpeg_7-full",
+    "ffmpeg_7-headless"
+   ],
+   "aur": [
+    "ffmpeg7.1"
+   ]
+  }
+ },
+ {
+  "id": "notarytool-log-triager",
+  "idea": "I need a rejected macos notarization json log turned into a prioritized fix checklist",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "notarize-mcp: local MCP server and skill for Apple notarization and Gatekeeper debugging; the listing doesn't say it groups notarytool rejection logs by path and rule."
+ },
+ {
+  "id": "cliprobe",
+  "idea": "find out why a command-line tool crashes or loses output when a script pipes its results into another program",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/cliprobe",
+  "does": "Black-box test any command-line program for terminal-edge bugs: crashes on a closed pipe (| head), output lost on a full disk while exiting 0, output cut short when a pipe is read slowly, color and...",
+  "stars": 1,
+  "accept": {
+   "github": [
+    "KhaledSaeed18/cliprobe"
+   ],
+   "npm": [
+    "cliprobe"
+   ]
+  }
+ },
+ {
+  "id": "sign-gloss-linter",
+  "idea": "Checks sign language transcripts in gloss notation for unbalanced brackets, misspelled markers, and wrong gloss casing, line by line.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "github Hubbsy-Uy/ASL-Gloss-to-Text-Translator: a T5 model that translates ASL gloss into English sentences; it does not check bracket balance, marker spelling, or gloss casing."
+ },
+ {
+  "id": "cloudnative-pg",
+  "idea": "a Kubernetes operator that runs and maintains Postgres database clusters, handling failover, scaling, and rolling updates",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/cloudnative-pg/cloudnative-pg",
+  "does": "The most popular Kubernetes Operator for PostgreSQL.",
+  "stars": 9782,
+  "accept": {
+   "github": [
+    "cloudnative-pg/cloudnative-pg"
+   ],
+   "go": [
+    "github.com/cloudnative-pg/cloudnative-pg"
+   ]
+  }
+ },
+ {
+  "id": "threatdeck",
+  "idea": "I want a terminal app that watches security feeds and websites, raises alerts on keywords, and sends notifications.",
+  "exists": true,
+  "home": "homebrew",
+  "page": "https://formulae.brew.sh/formula/threatdeck",
+  "does": "TUI threat intelligence monitoring and alerting platform",
+  "stars": 113,
+  "accept": {
+   "github": [
+    "gripebomb/ThreatDeck"
+   ],
+   "crates-io": [
+    "ThreatDeck",
+    "threatdeck"
+   ],
+   "homebrew": [
+    "threatdeck"
+   ],
+   "aur": [
+    "threatdeck-bin"
+   ]
+  }
+ },
+ {
+  "id": "axum-tracing-opentelemetry",
+  "idea": "I need Rust axum middleware that wires request spans into OpenTelemetry so my web server emits traces.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/axum-tracing-opentelemetry",
+  "does": "Middlewares and tools to integrate axum + tracing + opentelemetry",
+  "stars": 253,
+  "accept": {
+   "github": [
+    "davidB/tracing-opentelemetry-instrumentation-sdk"
+   ],
+   "crates-io": [
+    "axum-tracing-opentelemetry",
+    "tracing-opentelemetry-instrumentation-sdk"
+   ]
+  }
+ },
+ {
+  "id": "registry",
+  "idea": "I need a shared, searchable list of Model Context Protocol servers that my client apps can browse.",
+  "exists": true,
+  "home": "go",
+  "page": "https://pkg.go.dev/github.com/modelcontextprotocol/registry",
+  "does": "A community driven registry service for Model Context Protocol (MCP) servers.",
+  "stars": 7611,
+  "accept": {
+   "github": [
+    "modelcontextprotocol/registry"
+   ],
+   "go": [
+    "github.com/modelcontextprotocol/registry"
+   ],
+   "hacker-news": [
+    "44040070",
+    "44054885"
+   ]
+  }
+ },
+ {
+  "id": "cron-expressions",
+  "idea": "I want help writing scheduled-job timing strings with color, autocomplete, and plain-English descriptions.",
+  "exists": true,
+  "home": "jetbrains",
+  "page": "https://plugins.jetbrains.com/plugin/24438-cron-expressions",
+  "does": "Provides syntax highlighting, completion, and description hints for Cron expressions.",
+  "stars": null,
+  "accept": {
+   "jetbrains": [
+    "24438-cron-expressions"
+   ]
+  }
+ },
+ {
+  "id": "pip-requirements-parser",
+  "idea": "a Python library that reads dependency list files exactly the way Python's package installer does, offline",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/pip-requirements-parser/",
+  "does": "pip requirements parser - a mostly correct pip requirements parsing library because it uses pip's own code.",
+  "stars": 20,
+  "accept": {
+   "github": [
+    "aboutcode-org/pip-requirements-parser",
+    "nexB/pip-requirements-parser"
+   ],
+   "pypi": [
+    "pip-requirements-parser"
+   ],
+   "nixpkgs": [
+    "pip-requirements-parser"
+   ],
+   "aur": [
+    "python-pip-requirements-parser"
+   ]
+  }
+ },
+ {
+  "id": "traefik-migration-tool",
+  "idea": "I need to convert my Traefik v1 ingress and acme.json files to Traefik v2.",
+  "exists": true,
+  "home": "go",
+  "page": "https://pkg.go.dev/github.com/traefik/traefik-migration-tool",
+  "does": "A migration tool from Traefik v1 to Traefik v2",
+  "stars": 148,
+  "accept": {
+   "github": [
+    "traefik/traefik-migration-tool"
+   ],
+   "go": [
+    "github.com/traefik/traefik-migration-tool"
+   ],
+   "docker-hub": [
+    "traefik/traefik-migration-tool"
+   ]
+  }
+ },
+ {
+  "id": "textual",
+  "idea": "I want to make interactive apps with buttons and tables in Python that show up in a console or on a site.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/Textualize/textual",
+  "does": "The lean application framework for Python. Build sophisticated user interfaces with a simple Python API. Run your apps in the terminal and a web browser.",
+  "stars": 37973,
+  "accept": {
+   "github": [
+    "Textualize/textual"
+   ],
+   "pypi": [
+    "textual"
+   ],
+   "hacker-news": [
+    "31423681",
+    "34379738",
+    "36389340",
+    "37174657",
+    "42405249",
+    "42473002"
+   ],
+   "nixpkgs": [
+    "textual"
+   ],
+   "aur": [
+    "python-textual-git"
+   ]
+  }
+ },
+ {
+  "id": "cdn-max-age-cost-tradeoff-calculator",
+  "idea": "Help me choose web cache lifetimes for each URL pattern by estimating origin hits and bandwidth bills at candidate max-age values.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "parse-cache-control (npm): parses Cache-Control headers only; it does not model origin requests, egress cost, or staleness across max-age values."
+ },
+ {
+  "id": "fake-promise",
+  "idea": "Lets my JavaScript unit tests decide exactly when a promise finishes, succeeding or failing on demand.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/fake-promise",
+  "does": "Gives full control over when ES6 promises are resolved by providing an implementation of Promise with behavior controlled by .resolve(result) and .reject(error) methods. Intended for use in unit te...",
+  "stars": 2,
+  "accept": {
+   "github": [
+    "mchalapuk/fake-promise"
+   ],
+   "npm": [
+    "fake-promise"
+   ]
+  }
+ },
+ {
+  "id": "log_weasel",
+  "idea": "I need one trace ID tying together a Rails request and its background Resque jobs across many app servers.",
+  "exists": true,
+  "home": "rubygems",
+  "page": "https://rubygems.org/gems/log_weasel",
+  "does": "Instrument Rails and Resque with shared transaction IDs so that you trace execution across instances.",
+  "stars": 33,
+  "accept": {
+   "github": [
+    "carbonfive/log_weasel"
+   ],
+   "rubygems": [
+    "log_weasel"
+   ]
+  }
+ },
+ {
+  "id": "multiversion",
+  "idea": "I want my Sphinx docs site to keep separate browsable copies for each version, self-hosted on my own server.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/sphinx-contrib/multiversion",
+  "does": "Sphinx extension for building self-hosted versioned docs.",
+  "stars": 188,
+  "accept": {
+   "github": [
+    "sphinx-contrib/multiversion"
+   ],
+   "nixpkgs": [
+    "sphinx-multiversion"
+   ]
+  }
+ },
+ {
+  "id": "gucumber",
+  "idea": "a behavior-driven testing tool for Go where plain-English scenarios drive the test code",
+  "exists": true,
+  "home": "go",
+  "page": "https://pkg.go.dev/github.com/gucumber/gucumber",
+  "does": "An implementation of Cucumber BDD-style testing for Go.",
+  "stars": 139,
+  "accept": {
+   "github": [
+    "gucumber/gucumber"
+   ],
+   "go": [
+    "github.com/gucumber/gucumber"
+   ]
+  }
+ },
+ {
+  "id": "devtools-ui",
+  "idea": "ready-made panel widgets for building an in-app debugging panel to inspect app state in real time.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/@tanstack/devtools-ui",
+  "does": "TanStack Devtools UI is a set of UI components for building devtool panels for your application.",
+  "stars": 529,
+  "accept": {
+   "github": [
+    "TanStack/devtools"
+   ],
+   "npm": [
+    "@tanstack/devtools",
+    "@tanstack/devtools-ui"
+   ]
+  }
+ },
+ {
+  "id": "toml_parser",
+  "idea": "Rust library for reading and editing TOML files without losing their original formatting.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/toml_parser",
+  "does": "Yet another format-preserving TOML parser.",
+  "stars": 1106,
+  "accept": {
+   "github": [
+    "toml-rs/toml"
+   ],
+   "crates-io": [
+    "toml",
+    "toml_parser"
+   ]
+  }
+ },
+ {
+  "id": "psalm-support",
+  "idea": "I want my PHP static analysis results to appear live inside PhpStorm while I edit files.",
+  "exists": true,
+  "home": "jetbrains",
+  "page": "https://plugins.jetbrains.com/plugin/15183-psalm-support",
+  "does": "Plugin provides Psalm static analysis tool support",
+  "stars": 127,
+  "accept": {
+   "github": [
+    "JetBrains/phpstorm-psalm-plugin"
+   ],
+   "jetbrains": [
+    "15183-psalm-support"
+   ]
+  }
+ },
+ {
+  "id": "cbor2",
+  "idea": "I need to encode and decode compact binary data in Python, including tagged values and custom types.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/cbor2/",
+  "does": "CBOR (de)serializer with extensive tag support",
+  "stars": 322,
+  "accept": {
+   "github": [
+    "agronholm/cbor2"
+   ],
+   "pypi": [
+    "cbor2"
+   ],
+   "nixpkgs": [
+    "cbor2"
+   ]
+  }
+ },
+ {
+  "id": "freertos-stack-margin-advisor",
+  "idea": "I need to pick FreeRTOS task stack sizes from soak test samples without wasting scarce microcontroller RAM.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "github DwalloE/freertos-task-architecture: four FreeRTOS tasks on an ESP32 with measured stack margins, but it is a firmware demo, not a tool that turns high-water-mark CSV samples into per-task recommended stack sizes."
+ },
+ {
+  "id": "java-cl-parser",
+  "idea": "I want an elegant way to pass command-line options into my Java app without manual parsing.",
+  "exists": true,
+  "home": "maven",
+  "page": "https://central.sonatype.com/artifact/com.googlecode.java-cl-parser/java-cl-parser",
+  "does": "This parser strives to achieve an elegant, ioc-type interface to make launching command-line projects effortless.",
+  "stars": null,
+  "accept": {
+   "maven": [
+    "com.googlecode.java-cl-parser:java-cl-parser"
+   ]
+  }
+ },
+ {
+  "id": "term_rewriting",
+  "idea": "I need Rust code to parse and represent first-order rule-based tree transformations and compute with them.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/term_rewriting",
+  "does": "A Rust library for representing, parsing, and computing with first-order term rewriting systems.",
+  "stars": 29,
+  "accept": {
+   "github": [
+    "joshrule/term-rewriting-rs"
+   ],
+   "crates-io": [
+    "term_rewriting"
+   ]
+  }
+ },
+ {
+  "id": "cli-colorize",
+  "idea": "I need a ruby library to add colors and text styles to terminal output",
+  "exists": true,
+  "home": "rubygems",
+  "page": "https://rubygems.org/gems/cli-colorize",
+  "does": "The cli-colorize gem is a command-line interface colorization library.",
+  "stars": 11,
+  "accept": {
+   "github": [
+    "stjohncj/cli-colorize"
+   ],
+   "rubygems": [
+    "cli-colorize"
+   ]
+  }
+ },
+ {
+  "id": "rebar3_archive_plugin",
+  "idea": "I want to bundle my Erlang code into a single packaged file.",
+  "exists": true,
+  "home": "hex",
+  "page": "https://hex.pm/packages/rebar3_archive_plugin",
+  "does": "Create Erlang Code archives with rebar3.",
+  "stars": 5,
+  "accept": {
+   "github": [
+    "deadtrickster/rebar3_archive_plugin"
+   ],
+   "hex": [
+    "rebar3_archive_plugin"
+   ]
+  }
+ },
+ {
+  "id": "ghr",
+  "idea": "I want to create a GitHub release and push many build binaries to it concurrently from the command line.",
+  "exists": true,
+  "home": "homebrew",
+  "page": "https://formulae.brew.sh/formula/ghr",
+  "does": "Upload multiple artifacts to GitHub Release in parallel",
+  "stars": 1264,
+  "accept": {
+   "github": [
+    "tcnksm/ghr"
+   ],
+   "go": [
+    "github.com/tcnksm/ghr"
+   ],
+   "homebrew": [
+    "ghr"
+   ],
+   "nixpkgs": [
+    "ghr"
+   ]
+  }
+ },
+ {
+  "id": "ios-entitlements-drift-check",
+  "idea": "I want to compare my iOS app's entitlements file against the capabilities in my Xcode project and spot mismatches before signing fails.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "verifyos-cli: scans built iOS app bundles for App Store rejection risks, but does not compare .entitlements against Xcode project capabilities."
+ },
+ {
+  "id": "pipreqs-fivetran",
+  "idea": "I need to generate a Python dependency list for my project automatically from the modules my code imports.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/pipreqs-fivetran/",
+  "does": "Pip requirements.txt generator based on imports in project",
+  "stars": null,
+  "accept": {
+   "pypi": [
+    "pipreqs-fivetran"
+   ]
+  }
+ },
+ {
+  "id": "lazyui-tables",
+  "idea": "I need a dynamic grid component for displaying data in my Laravel Livewire app.",
+  "exists": true,
+  "home": "packagist",
+  "page": "https://packagist.org/packages/ilsyaa/lazyui-tables",
+  "does": "A dynamic table component for Laravel Livewire",
+  "stars": null,
+  "accept": {
+   "packagist": [
+    "ilsyaa/lazyui-tables"
+   ]
+  }
+ },
+ {
+  "id": "utc-day-boundary-shift",
+  "idea": "Check how many timestamps change calendar date between UTC and a named local timezone before choosing a daily report cutoff.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "github GazaliAhmad/day-boundary: handles day boundaries for reporting cutoffs, but the listing doesn't say it counts rows whose date changes between UTC and a local zone."
+ },
+ {
+  "id": "laravel-utm-urls",
+  "idea": "I want every link on my Laravel site to automatically get campaign tracking parameters.",
+  "exists": true,
+  "home": "packagist",
+  "page": "https://packagist.org/packages/famdirksen/laravel-utm-urls",
+  "does": "This package will add utm attributes to all urls",
+  "stars": 5,
+  "accept": {
+   "github": [
+    "Famdirksen/Laravel-UTM-URLs"
+   ],
+   "packagist": [
+    "famdirksen/laravel-utm-urls"
+   ]
+  }
+ },
+ {
+  "id": "cilium",
+  "idea": "I need container networking that enforces security policies, balances load across services, and shows traffic visibility across multiple clusters.",
+  "exists": true,
+  "home": "go",
+  "page": "https://pkg.go.dev/github.com/cilium/cilium",
+  "does": "eBPF-based Networking, Security, and Observability",
+  "stars": 26082,
+  "accept": {
+   "github": [
+    "cilium/cilium"
+   ],
+   "go": [
+    "github.com/cilium/cilium"
+   ],
+   "docker-hub": [
+    "cilium/cilium"
+   ],
+   "hacker-news": [
+    "12328066",
+    "14416094",
+    "17437313",
+    "19538523",
+    "40749626"
+   ],
+   "homebrew": [
+    "cilium-cli"
+   ],
+   "nixpkgs": [
+    "cilium-cli"
+   ],
+   "aur": [
+    "cilium-git"
+   ]
+  }
+ }
+]
