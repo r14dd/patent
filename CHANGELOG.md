@@ -16,6 +16,17 @@
   people searching for skills read as legal patents. The program keeps its
   name. If you installed the old skill, remove it and run
   `npx skills add r14dd/patent` again
+- **Searches use the words that set your idea apart.** `patent` used to search
+  by the longest words. Now it skips ordinary ones and starts with the rarest.
+  JetBrains, Packagist, Hex and Artifact Hub are searched both ways
+- **npm and crates.io return up to 100 results per search instead of 20**
+- **Nixpkgs is searched for every idea.** A package's description now counts
+  more than its name, and it returns up to 100 results instead of 20
+
+### Fixed
+
+- **Maven searches no longer time out.** They use the current Maven Central
+  address
 
 ## [0.16.0]
 
