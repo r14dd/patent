@@ -1,0 +1,506 @@
+[
+ {
+  "id": "gitlogue",
+  "idea": "Play back Git commits as an animated typing session in the terminal, showing how code changed over time.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/unhappychoice/gitlogue",
+  "does": "Replays Git commits as an animation in the terminal.",
+  "stars": 5326,
+  "accept": {
+   "github": [
+    "unhappychoice/gitlogue"
+   ],
+   "crates-io": [
+    "gitlogue"
+   ],
+   "homebrew": [
+    "gitlogue"
+   ],
+   "aur": [
+    "gitlogue-bin"
+   ],
+   "nixpkgs": [
+    "gitlogue"
+   ],
+   "hacker-news": [
+    "45964956",
+    "46009162"
+   ]
+  }
+ },
+ {
+  "id": "decompose",
+  "idea": "Map which docker containers talk to each other by pulling their network connections into graphs, compose files, or JSON.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/s0rg/decompose",
+  "does": "Maps the network connections between Docker containers and exports them as graphs or compose files.",
+  "stars": 144,
+  "accept": {
+   "github": [
+    "s0rg/decompose"
+   ],
+   "homebrew": [
+    "decompose"
+   ],
+   "aur": [
+    "decompose-bin"
+   ],
+   "docker-hub": [
+    "s0rg/decompose"
+   ],
+   "go": [
+    "github.com/s0rg/decompose"
+   ]
+  }
+ },
+ {
+  "id": "graphql-debugger",
+  "idea": "Inspect and trace requests hitting my GraphQL server to see why queries and resolvers fail.",
+  "exists": true,
+  "home": "github",
+  "page": "https://github.com/rocket-connect/graphql-debugger",
+  "does": "Collects and shows traces from a GraphQL server for debugging.",
+  "stars": 95,
+  "accept": {
+   "github": [
+    "rocket-connect/graphql-debugger"
+   ],
+   "npm": [
+    "graphql-debugger",
+    "@graphql-debugger/*"
+   ]
+  }
+ },
+ {
+  "id": "rrweb",
+  "idea": "I want to record what users do on my website and play their sessions back later.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/rrweb",
+  "does": "Records what happens in a web page and replays it.",
+  "stars": 20585,
+  "accept": {
+   "github": [
+    "rrweb-io/rrweb"
+   ],
+   "npm": [
+    "rrweb",
+    "rrweb-player",
+    "rrweb-snapshot",
+    "rrvideo",
+    "rrdom",
+    "@rrweb/*"
+   ],
+   "hacker-news": [
+    "39977645"
+   ]
+  }
+ },
+ {
+  "id": "mdx-tsc",
+  "idea": "Type-check MDX docs from the command line and the editor, catching frontmatter and component mistakes.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/mdx-tsc",
+  "does": "Type-checks MDX files from the command line and as a language server.",
+  "stars": 11,
+  "accept": {
+   "github": [
+    "hipstersmoothie/mdx-tsc"
+   ],
+   "npm": [
+    "mdx-tsc"
+   ]
+  }
+ },
+ {
+  "id": "react-inspector",
+  "idea": "I want to view my JavaScript objects and tables in a React app with expandable views like browser dev tools.",
+  "exists": true,
+  "home": "npm",
+  "page": "https://www.npmjs.com/package/react-inspector",
+  "does": "React components that show objects and tables the way browser DevTools do.",
+  "stars": 853,
+  "accept": {
+   "github": [
+    "storybookjs/react-inspector",
+    "xyc/react-inspector"
+   ],
+   "npm": [
+    "react-inspector"
+   ]
+  }
+ },
+ {
+  "id": "kopium",
+  "idea": "Generate Rust structs from Kubernetes custom resource definitions so my code can read and write those resources.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/kopium",
+  "does": "Generates Rust structs from Kubernetes custom resource definitions.",
+  "stars": 175,
+  "accept": {
+   "github": [
+    "kube-rs/kopium"
+   ],
+   "crates-io": [
+    "kopium"
+   ]
+  }
+ },
+ {
+  "id": "taskfinder",
+  "idea": "Find to-do items hidden in ordinary text notes and browse them in a console window.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/taskfinder",
+  "does": "Terminal UI that extracts tasks from plain text files and opens them in an editor.",
+  "stars": null,
+  "accept": {
+   "crates-io": [
+    "taskfinder"
+   ],
+   "aur": [
+    "taskfinder",
+    "taskfinder-bin"
+   ]
+  }
+ },
+ {
+  "id": "counts",
+  "idea": "Tally how often each line appears in a text file, sorted by frequency, to profile a program from its log prints.",
+  "exists": true,
+  "home": "crates-io",
+  "page": "https://crates.io/crates/counts",
+  "does": "Counts and ranks repeated lines, for ad hoc profiling.",
+  "stars": 357,
+  "accept": {
+   "github": [
+    "nnethercote/counts"
+   ],
+   "crates-io": [
+    "counts"
+   ],
+   "homebrew": [
+    "counts"
+   ],
+   "aur": [
+    "counts"
+   ],
+   "hacker-news": [
+    "32510222"
+   ]
+  }
+ },
+ {
+  "id": "django-debug-toolbar",
+  "idea": "I want to see details about each request and response on the page while developing my Django site.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/django-debug-toolbar/",
+  "does": "Panels on a Django page with debug information about the current request and response.",
+  "stars": 8380,
+  "accept": {
+   "github": [
+    "django-commons/django-debug-toolbar",
+    "jazzband/django-debug-toolbar"
+   ],
+   "pypi": [
+    "django-debug-toolbar"
+   ],
+   "nixpkgs": [
+    "django-debug-toolbar"
+   ]
+  }
+ },
+ {
+  "id": "transparent-background",
+  "idea": "Remove the backdrop from photos, videos, or webcam input in Python, leaving only the foreground subject.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/transparent-background/",
+  "does": "Removes the background from images, videos and webcam input.",
+  "stars": 1315,
+  "accept": {
+   "github": [
+    "plemeri/transparent-background"
+   ],
+   "pypi": [
+    "transparent-background"
+   ]
+  }
+ },
+ {
+  "id": "python-escpos",
+  "idea": "From Python code, I want to control a thermal receipt printer for text, pictures and QR symbols.",
+  "exists": true,
+  "home": "pypi",
+  "page": "https://pypi.org/project/python-escpos/",
+  "does": "Python library that drives ESC/POS receipt printers.",
+  "stars": 1332,
+  "accept": {
+   "github": [
+    "python-escpos/python-escpos"
+   ],
+   "pypi": [
+    "python-escpos"
+   ],
+   "aur": [
+    "python-escpos"
+   ],
+   "nixpkgs": [
+    "python-escpos"
+   ]
+  }
+ },
+ {
+  "id": "apitest",
+  "idea": "I want automated checks for my REST endpoints, written as JSON files, that I can kick off with each build.",
+  "exists": true,
+  "home": "go",
+  "page": "https://pkg.go.dev/github.com/programmfabrik/apitest",
+  "does": "Runs JSON-driven test suites against a REST API.",
+  "stars": 14,
+  "accept": {
+   "github": [
+    "programmfabrik/apitest",
+    "programmfabrik/fylr-apitest"
+   ],
+   "go": [
+    "github.com/programmfabrik/apitest"
+   ],
+   "hacker-news": [
+    "19377442"
+   ]
+  }
+ },
+ {
+  "id": "cluster-api-provider-hetzner",
+  "idea": "I want Kubernetes machines on Hetzner servers managed declaratively, with broken nodes fixed automatically without my intervention.",
+  "exists": true,
+  "home": "go",
+  "page": "https://pkg.go.dev/github.com/syself/cluster-api-provider-hetzner",
+  "does": "Manages Kubernetes clusters on Hetzner declaratively, with self-healing.",
+  "stars": 1143,
+  "accept": {
+   "github": [
+    "syself/cluster-api-provider-hetzner"
+   ],
+   "go": [
+    "github.com/syself/cluster-api-provider-hetzner"
+   ],
+   "artifact-hub": [
+    "syself/caph",
+    "vulcanlink/cluster-api-provider-hetzner"
+   ],
+   "hacker-news": [
+    "33107931"
+   ]
+  }
+ },
+ {
+  "id": "xcodegen",
+  "idea": "Stop tracking my Xcode project file in git by regenerating it from a config that mirrors my directories.",
+  "exists": true,
+  "home": "homebrew",
+  "page": "https://formulae.brew.sh/formula/xcodegen",
+  "does": "Generates an Xcode project from a spec file and the folder structure.",
+  "stars": 9068,
+  "accept": {
+   "github": [
+    "yonaskolb/XcodeGen"
+   ],
+   "homebrew": [
+    "xcodegen"
+   ],
+   "nixpkgs": [
+    "xcodegen"
+   ],
+   "hacker-news": [
+    "49409240"
+   ]
+  }
+ },
+ {
+  "id": "vscode-indent-on-paste",
+  "idea": "When I paste code into VS Code, I want its indentation adjusted automatically to match where it lands.",
+  "exists": true,
+  "home": "vscode-marketplace",
+  "page": "https://marketplace.visualstudio.com/items?itemName=gazugafan.vscode-indent-on-paste",
+  "does": "Re-indents code pasted into VS Code to match the destination.",
+  "stars": 9,
+  "accept": {
+   "github": [
+    "gazugafan/vscode-indent-on-paste"
+   ],
+   "vscode-marketplace": [
+    "gazugafan.vscode-indent-on-paste"
+   ]
+  }
+ },
+ {
+  "id": "githelper",
+  "idea": "Apply the same branch checkout, branch deletion, tag, or GitLab merge request to many repositories at once from a JetBrains IDE.",
+  "exists": true,
+  "home": "jetbrains",
+  "page": "https://plugins.jetbrains.com/plugin/18328-githelper",
+  "does": "JetBrains plugin that runs Git and GitLab operations on many repositories at once.",
+  "stars": 1,
+  "accept": {
+   "github": [
+    "lyulifeng/githelper"
+   ],
+   "jetbrains": [
+    "18328-githelper"
+   ]
+  }
+ },
+ {
+  "id": "kping",
+  "idea": "Check whether pods in a cluster can reach each other and measure how long messages take to travel between them.",
+  "exists": true,
+  "home": "artifact-hub",
+  "page": "https://artifacthub.io/packages/helm/kping/kping",
+  "does": "Tests network communication and latency between pods in Kubernetes.",
+  "stars": 1,
+  "accept": {
+   "github": [
+    "kayrosuno/kping"
+   ],
+   "artifact-hub": [
+    "kping/kping"
+   ],
+   "docker-hub": [
+    "kayrosuno/kping"
+   ]
+  }
+ },
+ {
+  "id": "rails_log_converter",
+  "idea": "I want my Rails server logs loaded into a SQLite file so I can search them with structured queries.",
+  "exists": true,
+  "home": "rubygems",
+  "page": "https://rubygems.org/gems/rails_log_converter",
+  "does": "Parses a Rails log file into a SQLite database.",
+  "stars": 2,
+  "accept": {
+   "github": [
+    "anlek/rails_log_converter"
+   ],
+   "rubygems": [
+    "rails_log_converter"
+   ]
+  }
+ },
+ {
+  "id": "laravel-impersonate",
+  "idea": "Let me sign in as another account in my Laravel site to see what that person sees.",
+  "exists": true,
+  "home": "packagist",
+  "page": "https://packagist.org/packages/lab404/laravel-impersonate",
+  "does": "Lets you log in as another user in a Laravel app.",
+  "stars": 2342,
+  "accept": {
+   "github": [
+    "404labfr/laravel-impersonate"
+   ],
+   "packagist": [
+    "lab404/laravel-impersonate"
+   ]
+  }
+ },
+ {
+  "id": "reportgenerator",
+  "idea": "Turn code coverage data from many test tools into readable summaries showing which source lines were exercised by tests.",
+  "exists": true,
+  "home": "nuget",
+  "page": "https://www.nuget.org/packages/dotnet-reportgenerator-globaltool",
+  "does": "Turns coverage files from many tools into readable reports.",
+  "stars": 3114,
+  "accept": {
+   "github": [
+    "danielpalme/ReportGenerator"
+   ],
+   "nuget": [
+    "dotnet-reportgenerator-globaltool",
+    "ReportGenerator",
+    "ReportGenerator.Core"
+   ]
+  }
+ },
+ {
+  "id": "proper_case",
+  "idea": "I need to convert map keys between camelCase and snake_case in Elixir, especially for Phoenix request params.",
+  "exists": true,
+  "home": "hex",
+  "page": "https://hex.pm/packages/proper_case",
+  "does": "Converts Elixir map keys between snake_case and camelCase.",
+  "stars": 92,
+  "accept": {
+   "github": [
+    "johnnyji/proper_case"
+   ],
+   "hex": [
+    "proper_case"
+   ]
+  }
+ },
+ {
+  "id": "copybook-avro",
+  "idea": "Check that COBOL copybook fields and Avro schema fields can hold the same numbers without truncation, comparing widths and decimal places.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "data-integrations/cobol-to-avro-transform and zenaptix-lab/copybookStreams convert one into the other; neither compares them"
+ },
+ {
+  "id": "zigbee-bisect",
+  "idea": "Find which firmware commit broke a Zigbee device by replaying a saved radio capture as a pass/fail test.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "KillerBee zbreplay and Golsa-lab/iot-nodered replay captures; neither drives a git bisect"
+ },
+ {
+  "id": "tf-module-time",
+  "idea": "I need to find which Terraform module slows my infrastructure plan by measuring the plan with each module removed.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "tf-profile reports timing from a Terraform log; it does not remove modules"
+ },
+ {
+  "id": "grafana-braille",
+  "idea": "Turn my Grafana dashboard panels into raised braille charts I can read by touch on paper.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "taituo/tuifana draws Grafana in a terminal with braille dots; Tactile Vega-Lite makes tactile charts but not from Grafana"
+ },
+ {
+  "id": "erlang-mailbox",
+  "idea": "Reproduce an Erlang crash by replaying the messages left in a crashed process's mailbox from its crash dump.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "edump reads crash dumps; it does not replay messages"
+ },
+ {
+  "id": "az-commit-grammar",
+  "idea": "Check my Azerbaijani git messages for suffix and vowel mistakes and stop bad ones before they are saved.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "Azerbaijani spell checkers exist and grammaticommit checks English commits; none checks Azerbaijani commits"
+ },
+ {
+  "id": "knit-diff",
+  "idea": "Show me what changed between two drafts of my knitting pattern, row by row, including stitch count changes.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "no knitting diff found; text diff tools only"
+ },
+ {
+  "id": "modbus-st",
+  "idea": "Find Modbus register addresses my Structured Text PLC code reads wrong, by comparing it to the device's spreadsheet.",
+  "exists": false,
+  "searched": "web search; GitHub, npm, crates.io, RubyGems, Hex, Packagist, NuGet, Docker Hub, JetBrains and Hacker News searches, three queries each, 2026-12-29",
+  "nearest": "a Modbus register CSV linter and plc-st-review each cover one side; neither compares the two"
+ }
+]
