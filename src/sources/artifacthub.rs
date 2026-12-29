@@ -135,44 +135,43 @@ impl SourceAdapter for ArtifactHub {
         // idea and "command listening" both return zero where "listening"
         // returns charts. Narrow all the way to a single keyword; the noise
         // that lets in is dropped by similarity ranking.
-        let mut matches = Vec::new();
-        for q in super::narrowing_candidates(query, 1) {
-            let body: SearchResponse = self
-                .client
-                .get(&url)
-                .query(&[
-                    ("ts_query_web", q.as_str()),
-                    ("limit", "15"),
-                    ("facets", "false"),
-                ])
-                .send()
-                .await?
-                .error_for_status()?
-                .json()
-                .await?;
+        super::search_both_picks(query, 1, |q| {
+            let url = url.clone();
+            async move {
+                let body: SearchResponse = self
+                    .client
+                    .get(&url)
+                    .query(&[
+                        ("ts_query_web", q.as_str()),
+                        ("limit", "15"),
+                        ("facets", "false"),
+                    ])
+                    .send()
+                    .await?
+                    .error_for_status()?
+                    .json()
+                    .await?;
 
-            matches = body
-                .packages
-                .into_iter()
-                .map(|p| {
-                    let url = package_url(&self.base_url, &p.repository, &p.name);
-                    Match {
-                        url,
-                        name: p.name,
-                        source: Source::ArtifactHub,
-                        description: p.description.unwrap_or_default(),
-                        // None if absent or zero — a 0-star package is not a
-                        // meaningful popularity signal.
-                        popularity: p.stars.filter(|&s| s > 0),
-                        similarity: 0.0,
-                        last_updated: p.ts.and_then(freshness::from_unix_secs),
-                    }
-                })
-                .collect();
-            if !matches.is_empty() {
-                break;
+                Ok(body
+                    .packages
+                    .into_iter()
+                    .map(|p| {
+                        let url = package_url(&self.base_url, &p.repository, &p.name);
+                        Match {
+                            url,
+                            name: p.name,
+                            source: Source::ArtifactHub,
+                            description: p.description.unwrap_or_default(),
+                            // None if absent or zero — a 0-star package is not a
+                            // meaningful popularity signal.
+                            popularity: p.stars.filter(|&s| s > 0),
+                            similarity: 0.0,
+                            last_updated: p.ts.and_then(freshness::from_unix_secs),
+                        }
+                    })
+                    .collect())
             }
-        }
-        Ok(matches)
+        })
+        .await
     }
 }

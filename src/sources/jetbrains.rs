@@ -68,50 +68,48 @@ impl SourceAdapter for JetBrains {
         // even when a matching plugin exists — measured live: a 5-7 term idea
         // returns `total: 0`, while the 3 rarest terms of the same idea
         // routinely return results.
-        let candidates = super::narrowing_candidates(query, 2);
+        super::search_both_picks(query, 2, |q| {
+            let url = url.clone();
+            async move {
+                let body: SearchResponse = self
+                    .client
+                    .get(&url)
+                    .query(&[("search", q.as_str()), ("max", "20")])
+                    .send()
+                    .await?
+                    .error_for_status()?
+                    .json()
+                    .await?;
 
-        let mut plugins = Vec::new();
-        for q in &candidates {
-            let body: SearchResponse = self
-                .client
-                .get(&url)
-                .query(&[("search", q.as_str()), ("max", "20")])
-                .send()
-                .await?
-                .error_for_status()?
-                .json()
-                .await?;
-            if !body.plugins.is_empty() {
-                plugins = body.plugins;
-                break;
+                Ok(body
+                    .plugins
+                    .into_iter()
+                    .filter(|p| p.name.as_ref().is_some_and(|n| !n.trim().is_empty()))
+                    .filter(|p| p.link.as_ref().is_some_and(|l| l.trim().starts_with('/')))
+                    .map(|p| {
+                        let name = p.name.unwrap_or_default();
+                        let link = p.link.unwrap_or_default();
+                        let url = format!("{}{}", self.base_url, link.trim());
+                        let desc = p
+                            .preview
+                            .as_deref()
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or(name.as_str());
+                        let desc = truncate(desc, MAX_DESC_LEN);
+                        Match {
+                            name,
+                            source: Source::JetBrains,
+                            url,
+                            description: desc,
+                            popularity: p.downloads,
+                            similarity: 0.0,
+                            last_updated: p.cdate.and_then(freshness::from_unix_millis),
+                        }
+                    })
+                    .collect())
             }
-        }
-
-        Ok(plugins
-            .into_iter()
-            .filter(|p| p.name.as_ref().is_some_and(|n| !n.trim().is_empty()))
-            .filter(|p| p.link.as_ref().is_some_and(|l| l.trim().starts_with('/')))
-            .map(|p| {
-                let name = p.name.unwrap_or_default();
-                let link = p.link.unwrap_or_default();
-                let url = format!("{}{}", self.base_url, link.trim());
-                let desc = p
-                    .preview
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .unwrap_or(name.as_str());
-                let desc = truncate(desc, MAX_DESC_LEN);
-                Match {
-                    name,
-                    source: Source::JetBrains,
-                    url,
-                    description: desc,
-                    popularity: p.downloads,
-                    similarity: 0.0,
-                    last_updated: p.cdate.and_then(freshness::from_unix_millis),
-                }
-            })
-            .collect())
+        })
+        .await
     }
 }

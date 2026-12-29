@@ -137,6 +137,20 @@ fn narrowed(keywords: &[String], n: usize) -> String {
     words.join(" ")
 }
 
+/// The `n` longest distinct keywords, in their original order.
+fn longest(keywords: &[String], n: usize) -> Vec<&str> {
+    let mut words: Vec<&str> = Vec::new();
+    for k in keywords {
+        if !words.contains(&k.as_str()) {
+            words.push(k);
+        }
+    }
+    words.sort_by_key(|w| std::cmp::Reverse(w.len()));
+    words.truncate(n);
+    words.sort_by_key(|w| keywords.iter().position(|k| k == w));
+    words
+}
+
 /// Query strings to try, in order, against a source that ANDs its search terms.
 ///
 /// Such a source returns nothing for a realistic multi-keyword idea even where
@@ -163,6 +177,50 @@ pub(crate) fn narrowing_candidates(query: &Query, min_terms: usize) -> Vec<Strin
         candidates.push(query.idea.clone());
     }
     candidates
+}
+
+/// Search a source that ANDs its terms by narrowing to the rarest keywords and,
+/// separately, to the longest, and merge the first answer of each. Measured live
+/// on JetBrains, Packagist and Artifact Hub, each pick finds packages the other
+/// misses. No query is sent twice.
+pub(crate) async fn search_both_picks<F, Fut>(
+    query: &Query,
+    min_terms: usize,
+    fetch: F,
+) -> Result<Vec<Match>>
+where
+    F: Fn(String) -> Fut + Send,
+    Fut: std::future::Future<Output = Result<Vec<Match>>> + Send,
+{
+    let rarest = narrowing_candidates(query, min_terms);
+    let mut by_length = vec![rarest[0].clone()];
+    by_length.extend(
+        (min_terms..=3)
+            .rev()
+            .map(|n| longest(&query.keywords, n).join(" "))
+            .filter(|q| !q.is_empty()),
+    );
+
+    let mut matches = Vec::new();
+    let mut answered: HashMap<String, bool> = HashMap::new();
+    for candidates in [rarest, by_length] {
+        for q in candidates {
+            let found = match answered.get(&q) {
+                Some(&found) => found,
+                None => {
+                    let new = fetch(q.clone()).await?;
+                    let found = !new.is_empty();
+                    matches.extend(new);
+                    answered.insert(q, found);
+                    found
+                }
+            };
+            if found {
+                break;
+            }
+        }
+    }
+    Ok(dedup(matches))
 }
 
 use crate::model::Source as S;

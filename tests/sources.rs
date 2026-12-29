@@ -2126,6 +2126,48 @@ async fn packagist_sends_joined_keywords_and_per_page() {
 }
 
 #[tokio::test]
+async fn packagist_merges_the_rarest_and_the_longest_keywords() {
+    let server = MockServer::start().await;
+    // Of these, "spell" and "tool" are in the word table and the other three are
+    // not, so the rarest three and the longest three differ.
+    let query = Query {
+        idea: "x".into(),
+        keywords: ["spell", "tool", "zzzzzzzz", "yyyyyyyyy", "xxxxxxxxxx"]
+            .map(String::from)
+            .to_vec(),
+    };
+    for (q, name) in [
+        ("spell tool xxxxxxxxxx", "a/rarest"),
+        ("zzzzzzzz yyyyyyyyy xxxxxxxxxx", "a/longest"),
+    ] {
+        Mock::given(method("GET"))
+            .and(path("/search.json"))
+            .and(query_param("q", q))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "results": [{
+                    "name": name,
+                    "description": "d",
+                    "url": format!("https://packagist.org/packages/{name}"),
+                }]
+            })))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    Mock::given(method("GET"))
+        .and(path("/search.json"))
+        .and(query_param("q", query.keywords.join(" ")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "results": [] })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let matches = packagist_for(&server).search(&query).await.unwrap();
+    let names: Vec<&str> = matches.iter().map(|m| m.name.as_str()).collect();
+    assert_eq!(names, ["a/rarest", "a/longest"]);
+}
+
+#[tokio::test]
 async fn packagist_falls_back_to_favers_when_downloads_zero() {
     let server = MockServer::start().await;
     let body = json!({
@@ -2286,10 +2328,10 @@ async fn hex_searches_each_keyword_on_its_own_and_dedupes_across_terms() {
 }
 
 #[tokio::test]
-async fn hex_searches_only_the_three_rarest_keywords() {
+async fn hex_searches_only_the_rarest_and_longest_keywords() {
     let server = MockServer::start().await;
-    // The three rarest are spell, comments, syntax; tool and code must never
-    // be sent.
+    // The three rarest are spell, comments, syntax, and so are the three
+    // longest; tool and code must never be sent.
     for term in ["spell", "comments", "syntax"] {
         Mock::given(method("GET"))
             .and(path("/api/packages"))
@@ -3249,6 +3291,15 @@ async fn jetbrains_falls_back_to_two_rarest_keywords() {
         .mount(&server)
         .await;
 
+    // The two longest are searched as well.
+    Mock::given(method("GET"))
+        .and(path("/api/searchPlugins"))
+        .and(query_param("search", "syntax comments"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "plugins": [] })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
     let matches = jetbrains_for(&server)
         .search(&narrowing_query())
         .await
@@ -3265,6 +3316,7 @@ async fn jetbrains_all_narrowing_attempts_empty_is_ok_not_err() {
         "tool code syntax comments spell",
         "syntax comments spell",
         "comments spell",
+        "syntax comments",
     ] {
         Mock::given(method("GET"))
             .and(path("/api/searchPlugins"))
@@ -3721,6 +3773,8 @@ async fn artifacthub_narrows_all_the_way_to_a_single_keyword() {
         "tool code syntax comments spell",
         "syntax comments spell",
         "comments spell",
+        "syntax comments",
+        "comments",
     ] {
         Mock::given(method("GET"))
             .and(path("/api/v1/packages/search"))

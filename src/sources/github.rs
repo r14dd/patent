@@ -163,10 +163,7 @@ fn unique(keywords: &[String]) -> Vec<String> {
 /// rarest: READMEs are searched too, and measured live the two picks find
 /// different repos, so this one complements the any-term search.
 fn all_terms_query(unique: &[String]) -> String {
-    let mut terms: Vec<&str> = unique.iter().map(String::as_str).collect();
-    terms.sort_by_key(|t| std::cmp::Reverse(t.len()));
-    terms.truncate(ALL_TERM_KEYWORDS);
-    terms.sort_by_key(|t| unique.iter().position(|k| k == t));
+    let terms = super::longest(unique, ALL_TERM_KEYWORDS);
     format!("{} in:name,description,topics,readme", terms.join(" "))
 }
 

@@ -15,7 +15,8 @@ use crate::Result;
 /// Default Hex host. Overridable in tests via [`Hex::with_base_url`].
 const DEFAULT_BASE_URL: &str = "https://hex.pm";
 
-/// How many of the rarest keywords get their own single-term search.
+/// How many of the rarest keywords, and of the longest, get their own
+/// single-term search.
 const TERMS: usize = 3;
 
 /// Searches the Hex registry (Erlang/Elixir).
@@ -82,9 +83,14 @@ impl SourceAdapter for Hex {
         // (100 packages, alphabetical, identical for every idea), and with
         // `description:` prefixes only the last term filters. Narrowing cannot
         // detect that -- the flood is never empty -- so each of the rarest
-        // keywords is searched on its own and the results are merged.
+        // and longest keywords is searched on its own and the results are merged.
         let mut terms = super::by_rarity(&query.keywords);
         terms.truncate(TERMS);
+        for t in super::longest(&query.keywords, TERMS) {
+            if !terms.contains(&t) {
+                terms.push(t);
+            }
+        }
         if terms.is_empty() {
             terms.push(query.idea.as_str());
         }
