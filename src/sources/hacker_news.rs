@@ -130,7 +130,7 @@ impl SourceAdapter for HackerNews {
 
         // Algolia ANDs every word, so a whole idea sentence reliably matches no
         // story even when one exists -- measured live, the full idea returns
-        // zero while its 2 longest keywords return plenty. Try the idea first
+        // zero while its 2 rarest keywords return plenty. Try the idea first
         // (a phrase match is the best result when it lands), then narrow.
         let mut candidates = vec![query.idea.clone()];
         for c in super::narrowing_candidates(query, 2) {

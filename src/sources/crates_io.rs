@@ -59,37 +59,40 @@ impl SourceAdapter for CratesIo {
         let url = format!("{}/api/v1/crates", self.base_url);
 
         // crates.io ANDs every term across name and description -- measured
-        // live, a 7-term idea returns 3 unrelated crates and a 5-term one 121,
-        // while 2 of its longest terms return tens of thousands.
+        // live, a 7-term idea returns 3 unrelated crates and a 5-term one 121.
+        // The three rarest terms rank a close match high but can miss it; the
+        // two rarest find more, so both lists are merged.
+        let mut queries = vec![
+            super::narrowed(&query.keywords, 3),
+            super::narrowed(&query.keywords, 2),
+        ];
+        queries.dedup();
+        if queries[0].is_empty() {
+            queries[0].clone_from(&query.idea);
+        }
+
         let mut matches = Vec::new();
-        for q in super::narrowing_candidates(query, 2) {
+        for q in queries {
             let response = self
                 .client
                 .get(&url)
-                .query(&[("q", q.as_str()), ("per_page", "20")])
+                .query(&[("q", q.as_str()), ("per_page", "100")])
                 .send()
                 .await?
                 .error_for_status()?;
 
             let body: SearchResponse = response.json().await?;
 
-            matches = body
-                .crates
-                .into_iter()
-                .map(|c| Match {
-                    url: format!("{}/crates/{}", self.base_url, c.name),
-                    name: c.name,
-                    source: Source::CratesIo,
-                    description: c.description.unwrap_or_default(),
-                    popularity: c.downloads,
-                    similarity: 0.0,
-                    last_updated: c.updated_at.as_deref().and_then(freshness::from_rfc3339),
-                })
-                .collect();
-            if !matches.is_empty() {
-                break;
-            }
+            matches.extend(body.crates.into_iter().map(|c| Match {
+                url: format!("{}/crates/{}", self.base_url, c.name),
+                name: c.name,
+                source: Source::CratesIo,
+                description: c.description.unwrap_or_default(),
+                popularity: c.downloads,
+                similarity: 0.0,
+                last_updated: c.updated_at.as_deref().and_then(freshness::from_rfc3339),
+            }));
         }
-        Ok(matches)
+        Ok(super::dedup(matches))
     }
 }

@@ -66,7 +66,7 @@ impl SourceAdapter for JetBrains {
         // `searchPlugins` ANDs every content word in the query, so a
         // realistic multi-keyword idea (5+ terms) reliably returns zero hits
         // even when a matching plugin exists — measured live: a 5-7 term idea
-        // returns `total: 0`, while the 3 longest terms of the same idea
+        // returns `total: 0`, while the 3 rarest terms of the same idea
         // routinely return results.
         let candidates = super::narrowing_candidates(query, 2);
 

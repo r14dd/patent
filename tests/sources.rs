@@ -474,8 +474,9 @@ fn long_query() -> Query {
 
 /// The three longest keywords, all required.
 const GITHUB_ALL_TERMS: &str = "developer already exists in:name,description,topics,readme";
+/// The six rarest keywords, any of them.
 const GITHUB_ANY_TERM: &str =
-    "developer OR already OR exists OR before OR coding OR agent in:name,description";
+    "developer OR tool OR already OR exists OR coding OR agent in:name,description";
 
 /// The any-term search again, over topics too, for repos under a year old.
 fn github_recent() -> String {
@@ -1481,19 +1482,19 @@ async fn go_non_trivial_page_without_the_no_matches_marker_is_drift() {
 }
 
 #[tokio::test]
-async fn go_narrows_to_three_longest_keywords_when_full_query_is_empty() {
+async fn go_narrows_to_three_rarest_keywords_when_full_query_is_empty() {
     let server = MockServer::start().await;
 
     Mock::given(method("GET"))
         .and(path("/search"))
-        .and(query_param("q", "ide code spell syntax mistakes"))
+        .and(query_param("q", "tool code syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_string(go_no_matches_html()))
         .expect(1)
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/search"))
-        .and(query_param("q", "spell syntax mistakes"))
+        .and(query_param("q", "syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_string(go_html()))
         .expect(1)
         .mount(&server)
@@ -1506,10 +1507,10 @@ async fn go_narrows_to_three_longest_keywords_when_full_query_is_empty() {
 }
 
 #[tokio::test]
-async fn go_falls_back_to_two_longest_keywords() {
+async fn go_falls_back_to_two_rarest_keywords() {
     let server = MockServer::start().await;
 
-    for q in ["ide code spell syntax mistakes", "spell syntax mistakes"] {
+    for q in ["tool code syntax comments spell", "syntax comments spell"] {
         Mock::given(method("GET"))
             .and(path("/search"))
             .and(query_param("q", q))
@@ -1520,7 +1521,7 @@ async fn go_falls_back_to_two_longest_keywords() {
     }
     Mock::given(method("GET"))
         .and(path("/search"))
-        .and(query_param("q", "syntax mistakes"))
+        .and(query_param("q", "comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_string(go_html()))
         .expect(1)
         .mount(&server)
@@ -1536,9 +1537,9 @@ async fn go_all_narrowing_attempts_empty_is_ok_not_err() {
     let server = MockServer::start().await;
 
     for q in [
-        "ide code spell syntax mistakes",
-        "spell syntax mistakes",
-        "syntax mistakes",
+        "tool code syntax comments spell",
+        "syntax comments spell",
+        "comments spell",
     ] {
         Mock::given(method("GET"))
             .and(path("/search"))
@@ -2285,11 +2286,11 @@ async fn hex_searches_each_keyword_on_its_own_and_dedupes_across_terms() {
 }
 
 #[tokio::test]
-async fn hex_searches_only_the_three_longest_keywords() {
+async fn hex_searches_only_the_three_rarest_keywords() {
     let server = MockServer::start().await;
-    // Lengths: ide=3, code=4, spell=5, syntax=6, mistakes=8 -> the three
-    // longest are mistakes, syntax, spell; ide and code must never be sent.
-    for term in ["mistakes", "syntax", "spell"] {
+    // The three rarest are spell, comments, syntax; tool and code must never
+    // be sent.
+    for term in ["spell", "comments", "syntax"] {
         Mock::given(method("GET"))
             .and(path("/api/packages"))
             .and(query_param("search", term))
@@ -2298,7 +2299,7 @@ async fn hex_searches_only_the_three_longest_keywords() {
             .mount(&server)
             .await;
     }
-    for term in ["ide", "code", "ide code spell syntax mistakes"] {
+    for term in ["tool", "code", "tool code syntax comments spell"] {
         Mock::given(method("GET"))
             .and(path("/api/packages"))
             .and(query_param("search", term))
@@ -3177,13 +3178,12 @@ async fn jetbrains_missing_plugins_key_is_propagated() {
 // ── progressive keyword narrowing (Fix 1) ───────────────────────────────────
 //
 // `searchPlugins` ANDs every content word, so a realistic multi-keyword idea
-// returns zero hits; the adapter must narrow to fewer, longer keywords until
-// something comes back. These use distinct keyword lengths throughout so the
-// "longest 3"/"longest 2" selection is unambiguous.
+// returns zero hits; the adapter must narrow to fewer, rarer keywords until
+// something comes back.
 
 fn narrowing_keywords() -> Vec<String> {
-    // Lengths: ide=3, code=4, spell=5, syntax=6, mistakes=8.
-    ["ide", "code", "spell", "syntax", "mistakes"]
+    // Most common word first, rarest last.
+    ["tool", "code", "syntax", "comments", "spell"]
         .iter()
         .map(|s| s.to_string())
         .collect()
@@ -3197,19 +3197,19 @@ fn narrowing_query() -> Query {
 }
 
 #[tokio::test]
-async fn jetbrains_narrows_to_three_longest_keywords_when_full_query_is_empty() {
+async fn jetbrains_narrows_to_three_rarest_keywords_when_full_query_is_empty() {
     let server = MockServer::start().await;
 
     Mock::given(method("GET"))
         .and(path("/api/searchPlugins"))
-        .and(query_param("search", "ide code spell syntax mistakes"))
+        .and(query_param("search", "tool code syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "plugins": [] })))
         .expect(1)
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/api/searchPlugins"))
-        .and(query_param("search", "spell syntax mistakes"))
+        .and(query_param("search", "syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(jetbrains_body()))
         .expect(1)
         .mount(&server)
@@ -3224,26 +3224,26 @@ async fn jetbrains_narrows_to_three_longest_keywords_when_full_query_is_empty() 
 }
 
 #[tokio::test]
-async fn jetbrains_falls_back_to_two_longest_keywords() {
+async fn jetbrains_falls_back_to_two_rarest_keywords() {
     let server = MockServer::start().await;
 
     Mock::given(method("GET"))
         .and(path("/api/searchPlugins"))
-        .and(query_param("search", "ide code spell syntax mistakes"))
+        .and(query_param("search", "tool code syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "plugins": [] })))
         .expect(1)
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/api/searchPlugins"))
-        .and(query_param("search", "spell syntax mistakes"))
+        .and(query_param("search", "syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "plugins": [] })))
         .expect(1)
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/api/searchPlugins"))
-        .and(query_param("search", "syntax mistakes"))
+        .and(query_param("search", "comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(jetbrains_body()))
         .expect(1)
         .mount(&server)
@@ -3262,9 +3262,9 @@ async fn jetbrains_all_narrowing_attempts_empty_is_ok_not_err() {
     let server = MockServer::start().await;
 
     for q in [
-        "ide code spell syntax mistakes",
-        "spell syntax mistakes",
-        "syntax mistakes",
+        "tool code syntax comments spell",
+        "syntax comments spell",
+        "comments spell",
     ] {
         Mock::given(method("GET"))
             .and(path("/api/searchPlugins"))
@@ -3284,7 +3284,7 @@ async fn jetbrains_all_narrowing_attempts_empty_is_ok_not_err() {
 
 #[tokio::test]
 async fn jetbrains_short_keyword_set_issues_only_one_request() {
-    // With ≤3 keywords, every narrowing attempt ("3 longest", "2 longest")
+    // With ≤3 keywords, every narrowing attempt ("3 rarest", "2 rarest")
     // is textually identical to the full join — the adapter must dedup them
     // away rather than resend the same query twice more. `expect(1)` proves
     // it: without the dedup, this mock would receive three identical
@@ -3600,7 +3600,7 @@ async fn go_survives_an_unparseable_rendered_date() {
 // ── progressive keyword narrowing, the ANDing registries ────────────────────
 //
 // Measured live against a 7-term idea: these sources return zero results for
-// the full keyword set while 2 of its longest terms return plenty. Each test
+// the full keyword set while 2 of its rarest terms return plenty. Each test
 // mocks the full query to empty and the narrowed one to real results, so it
 // fails without the narrowing loop.
 
@@ -3608,9 +3608,9 @@ async fn go_survives_an_unparseable_rendered_date() {
 async fn nuget_narrows_all_the_way_to_a_single_keyword() {
     let server = MockServer::start().await;
     for empty in [
-        "ide code spell syntax mistakes",
-        "spell syntax mistakes",
-        "syntax mistakes",
+        "tool code syntax comments spell",
+        "syntax comments spell",
+        "comments spell",
     ] {
         Mock::given(method("GET"))
             .and(path("/query"))
@@ -3622,7 +3622,7 @@ async fn nuget_narrows_all_the_way_to_a_single_keyword() {
     }
     Mock::given(method("GET"))
         .and(path("/query"))
-        .and(query_param("q", "mistakes"))
+        .and(query_param("q", "spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(nuget_body()))
         .expect(1)
         .mount(&server)
@@ -3637,29 +3637,29 @@ async fn nuget_narrows_all_the_way_to_a_single_keyword() {
 }
 
 #[tokio::test]
-async fn crates_io_narrows_when_the_full_query_is_empty() {
+async fn crates_io_merges_the_three_and_two_rarest_keyword_searches() {
     let server = MockServer::start().await;
-    Mock::given(method("GET"))
-        .and(path("/api/v1/crates"))
-        .and(query_param("q", "ide code spell syntax mistakes"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "crates": [] })))
-        .expect(1)
-        .mount(&server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/api/v1/crates"))
-        .and(query_param("q", "spell syntax mistakes"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(two_crate_body()))
-        .expect(1)
-        .mount(&server)
-        .await;
+    let one = |name: &str| json!({ "crates": [{ "name": name, "description": "A crate." }] });
+    for (q, body) in [
+        ("syntax comments spell", one("narrow")),
+        ("comments spell", one("broad")),
+    ] {
+        Mock::given(method("GET"))
+            .and(path("/api/v1/crates"))
+            .and(query_param("q", q))
+            .and(query_param("per_page", "100"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(body))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
 
     let matches = source_for(&server)
         .search(&narrowing_query())
         .await
         .unwrap();
-    assert_eq!(matches.len(), 2);
-    assert_eq!(matches[0].name, "tokio");
+    let names: Vec<_> = matches.iter().map(|m| m.name.as_str()).collect();
+    assert_eq!(names, ["narrow", "broad"]);
 }
 
 #[tokio::test]
@@ -3667,14 +3667,14 @@ async fn rubygems_narrows_when_the_full_query_is_empty() {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
         .and(path("/api/v1/search.json"))
-        .and(query_param("query", "ide code spell syntax mistakes"))
+        .and(query_param("query", "tool code syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!([])))
         .expect(1)
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/api/v1/search.json"))
-        .and(query_param("query", "spell syntax mistakes"))
+        .and(query_param("query", "syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(rubygems_body()))
         .expect(1)
         .mount(&server)
@@ -3693,14 +3693,14 @@ async fn packagist_narrows_when_the_full_query_is_empty() {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
         .and(path("/search.json"))
-        .and(query_param("q", "ide code spell syntax mistakes"))
+        .and(query_param("q", "tool code syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "results": [] })))
         .expect(1)
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/search.json"))
-        .and(query_param("q", "spell syntax mistakes"))
+        .and(query_param("q", "syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(packagist_body()))
         .expect(1)
         .mount(&server)
@@ -3718,9 +3718,9 @@ async fn packagist_narrows_when_the_full_query_is_empty() {
 async fn artifacthub_narrows_all_the_way_to_a_single_keyword() {
     let server = MockServer::start().await;
     for empty in [
-        "ide code spell syntax mistakes",
-        "spell syntax mistakes",
-        "syntax mistakes",
+        "tool code syntax comments spell",
+        "syntax comments spell",
+        "comments spell",
     ] {
         Mock::given(method("GET"))
             .and(path("/api/v1/packages/search"))
@@ -3732,7 +3732,7 @@ async fn artifacthub_narrows_all_the_way_to_a_single_keyword() {
     }
     Mock::given(method("GET"))
         .and(path("/api/v1/packages/search"))
-        .and(query_param("ts_query_web", "mistakes"))
+        .and(query_param("ts_query_web", "spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(artifacthub_body()))
         .expect(1)
         .mount(&server)
@@ -3753,7 +3753,7 @@ async fn hacker_news_narrows_when_the_idea_and_full_query_are_empty() {
     let server = MockServer::start().await;
     for empty in [
         "an ide plugin that highlights spelling mistakes in code comments",
-        "ide code spell syntax mistakes",
+        "tool code syntax comments spell",
     ] {
         Mock::given(method("GET"))
             .and(path("/api/v1/search"))
@@ -3765,7 +3765,7 @@ async fn hacker_news_narrows_when_the_idea_and_full_query_are_empty() {
     }
     Mock::given(method("GET"))
         .and(path("/api/v1/search"))
-        .and(query_param("query", "spell syntax mistakes"))
+        .and(query_param("query", "syntax comments spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(hn_body()))
         .expect(1)
         .mount(&server)
@@ -3781,9 +3781,9 @@ async fn hacker_news_narrows_when_the_idea_and_full_query_are_empty() {
 async fn maven_narrows_all_the_way_to_a_single_keyword() {
     let server = MockServer::start().await;
     for empty in [
-        "*ide* AND *code* AND *spell* AND *syntax* AND *mistakes*",
-        "*spell* AND *syntax* AND *mistakes*",
-        "*syntax* AND *mistakes*",
+        "*tool* AND *code* AND *syntax* AND *comments* AND *spell*",
+        "*syntax* AND *comments* AND *spell*",
+        "*comments* AND *spell*",
     ] {
         Mock::given(method("GET"))
             .and(path("/solrsearch/select"))
@@ -3797,7 +3797,7 @@ async fn maven_narrows_all_the_way_to_a_single_keyword() {
     }
     Mock::given(method("GET"))
         .and(path("/solrsearch/select"))
-        .and(query_param("q", "*mistakes*"))
+        .and(query_param("q", "*spell*"))
         .respond_with(ResponseTemplate::new(200).set_body_json(maven_body()))
         .expect(1)
         .mount(&server)
@@ -3821,9 +3821,9 @@ async fn homebrew_narrows_against_the_cached_catalog() {
         .respond_with(ResponseTemplate::new(200).set_body_json(json!([
             {
                 "name": "proselint",
-                // Carries spell/syntax/mistakes but neither "ide" nor "code",
+                // Carries syntax/comments/spell but neither "tool" nor "code",
                 // so only the narrowed keyword set can match it.
-                "desc": "Finds syntax mistakes and spell errors in prose",
+                "desc": "Finds syntax and spell errors in prose comments",
                 "homepage": "https://proselint.com"
             }
         ])))
@@ -3849,9 +3849,9 @@ async fn homebrew_narrows_against_the_cached_catalog() {
 async fn aur_narrows_all_the_way_to_a_single_keyword() {
     let server = MockServer::start().await;
     for empty in [
-        "ide code spell syntax mistakes",
-        "spell syntax mistakes",
-        "syntax mistakes",
+        "tool code syntax comments spell",
+        "syntax comments spell",
+        "comments spell",
     ] {
         Mock::given(method("GET"))
             .and(path("/rpc/"))
@@ -3866,7 +3866,7 @@ async fn aur_narrows_all_the_way_to_a_single_keyword() {
     }
     Mock::given(method("GET"))
         .and(path("/rpc/"))
-        .and(query_param("arg", "mistakes"))
+        .and(query_param("arg", "spell"))
         .respond_with(ResponseTemplate::new(200).set_body_json(aur_body()))
         .expect(1)
         .mount(&server)

@@ -67,7 +67,7 @@ impl SourceAdapter for Packagist {
 
         // Packagist ANDs every term, so a realistic multi-keyword idea returns
         // nothing even where a matching package exists -- measured live, a
-        // 7-term idea returns zero while its 2 longest terms return plenty.
+        // 7-term idea returns zero while its 2 rarest terms return plenty.
         let mut matches = Vec::new();
         for q in super::narrowing_candidates(query, 2) {
             let response = self

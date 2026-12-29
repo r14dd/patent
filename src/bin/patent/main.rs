@@ -84,12 +84,22 @@ fn strip_punctuation(word: &str) -> String {
         .collect()
 }
 
+/// The SMART stopword list, punctuation stripped the way [`strip_punctuation`]
+/// does it. Longer than [`STOPWORDS`], which also decides whether an idea is too
+/// vague to search at all.
+const SMART_STOPWORDS: &str = include_str!("smart_stopwords.txt");
+
 fn build_query(idea: &str) -> patent::Query {
-    let keywords: Vec<String> = idea
+    let words: Vec<String> = idea
         .split_whitespace()
         .map(|w| strip_punctuation(&w.to_lowercase()))
         .filter(|w| w.len() > 2 && !STOPWORDS.contains(&w.as_str()))
         .collect();
+    let mut keywords = words.clone();
+    keywords.retain(|w| !SMART_STOPWORDS.lines().any(|s| s == w));
+    if keywords.is_empty() {
+        keywords = words;
+    }
     patent::Query {
         idea: idea.to_string(),
         keywords,
@@ -328,5 +338,15 @@ mod tests {
         // Cyrillic (space-delimited) and CJK (no spaces) must both be accepted.
         assert!(validate_idea("инструмент для управления процессами на порту").is_ok());
         assert!(validate_idea("端口杀手命令行工具").is_ok());
+    }
+
+    #[test]
+    fn build_query_drops_ordinary_words_but_never_all_of_them() {
+        let keywords = |idea| build_query(idea).keywords;
+        assert_eq!(
+            keywords("tell me why and whether a Rust linter fails"),
+            ["rust", "linter", "fails"]
+        );
+        assert_eq!(keywords("whether seeing"), ["whether", "seeing"]);
     }
 }

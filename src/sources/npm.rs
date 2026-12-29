@@ -65,7 +65,7 @@ struct Package {
 /// npm rejects a `text` outside 2-64 characters with `400 ERR_TEXT_LENGTH`.
 const MAX_TEXT_CHARS: usize = 64;
 
-/// The idea verbatim when it fits npm's limit; otherwise as many of its longest
+/// The idea verbatim when it fits npm's limit; otherwise as many of its rarest
 /// keywords as fit, and as a last resort the idea cut to the limit.
 fn search_text(query: &Query) -> String {
     let fits = |s: &str| s.chars().count() <= MAX_TEXT_CHARS;
@@ -92,7 +92,7 @@ impl SourceAdapter for Npm {
         let body: SearchResponse = self
             .client
             .get(&url)
-            .query(&[("text", text.as_str()), ("size", "20")])
+            .query(&[("text", text.as_str()), ("size", "100")])
             .send()
             .await?
             .error_for_status()?

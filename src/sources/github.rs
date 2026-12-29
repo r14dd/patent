@@ -159,14 +159,19 @@ fn unique(keywords: &[String]) -> Vec<String> {
     unique
 }
 
-/// Repos containing all of the longest keywords, in any field.
+/// Repos containing all of the longest keywords, in any field. Longest and not
+/// rarest: READMEs are searched too, and measured live the two picks find
+/// different repos, so this one complements the any-term search.
 fn all_terms_query(unique: &[String]) -> String {
-    let terms = super::narrowed(unique, ALL_TERM_KEYWORDS);
-    format!("{terms} in:name,description,topics,readme")
+    let mut terms: Vec<&str> = unique.iter().map(String::as_str).collect();
+    terms.sort_by_key(|t| std::cmp::Reverse(t.len()));
+    terms.truncate(ALL_TERM_KEYWORDS);
+    terms.sort_by_key(|t| unique.iter().position(|k| k == t));
+    format!("{} in:name,description,topics,readme", terms.join(" "))
 }
 
 /// The all-terms search favours repos with huge READMEs and misses short
-/// on-topic ones. This matches any of the longest keywords against the name and
+/// on-topic ones. This matches any of the rarest keywords against the name and
 /// description instead. Callers can append further `in:` fields and qualifiers.
 fn any_term_query(unique: &[String]) -> Option<String> {
     let terms = super::narrowed(unique, ANY_TERM_KEYWORDS).replace(' ', " OR ");

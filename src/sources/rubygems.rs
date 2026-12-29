@@ -46,7 +46,7 @@ impl SourceAdapter for RubyGems {
 
         // RubyGems ANDs every term, so a realistic multi-keyword idea returns
         // nothing even where a matching gem exists -- measured live, a 7-term
-        // idea returns zero while its 2 longest terms return plenty.
+        // idea returns zero while its 2 rarest terms return plenty.
         let mut matches = Vec::new();
         for q in super::narrowing_candidates(query, 2) {
             let gems: Vec<Gem> = self

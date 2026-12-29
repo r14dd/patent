@@ -123,7 +123,7 @@ impl SourceAdapter for Homebrew {
 
         // Every keyword has to appear in the formula's name or one-line
         // description, and those descriptions are short: a realistic 7-term
-        // idea matches nothing at all, while its 2 longest terms match real
+        // idea matches nothing at all, while its 2 rarest terms match real
         // formulae. Narrow progressively until something matches. The catalog
         // is already cached in memory, so the extra passes cost no requests.
         let mut matches = Vec::new();

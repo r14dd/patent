@@ -44,7 +44,7 @@ impl SourceAdapter for GoPkgDev {
         // pkg.go.dev ANDs every term, so a realistic multi-keyword idea
         // reliably returns nothing even where a matching package exists --
         // measured live, a 7-term idea returns zero results while 2-3 of its
-        // longest terms return 100+.
+        // rarest terms return 100+.
         let candidates = super::narrowing_candidates(query, 2);
 
         let mut matches = Vec::new();

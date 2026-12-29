@@ -15,7 +15,7 @@ use crate::Result;
 /// Default Hex host. Overridable in tests via [`Hex::with_base_url`].
 const DEFAULT_BASE_URL: &str = "https://hex.pm";
 
-/// How many of the longest keywords get their own single-term search.
+/// How many of the rarest keywords get their own single-term search.
 const TERMS: usize = 3;
 
 /// Searches the Hex registry (Erlang/Elixir).
@@ -81,10 +81,9 @@ impl SourceAdapter for Hex {
         // a space-joined multi-word query returns the unfiltered catalogue
         // (100 packages, alphabetical, identical for every idea), and with
         // `description:` prefixes only the last term filters. Narrowing cannot
-        // detect that -- the flood is never empty -- so each of the longest
+        // detect that -- the flood is never empty -- so each of the rarest
         // keywords is searched on its own and the results are merged.
-        let mut terms: Vec<&str> = query.keywords.iter().map(String::as_str).collect();
-        terms.sort_by_key(|t| std::cmp::Reverse(t.len()));
+        let mut terms = super::by_rarity(&query.keywords);
         terms.truncate(TERMS);
         if terms.is_empty() {
             terms.push(query.idea.as_str());

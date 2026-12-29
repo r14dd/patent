@@ -52,6 +52,7 @@
 //! [`Match::last_updated`]: crate::model::Match::last_updated
 
 use std::collections::{HashMap, HashSet};
+use std::sync::LazyLock;
 use std::time::Duration;
 
 use futures::future::join_all;
@@ -97,28 +98,53 @@ pub trait SourceAdapter: Send + Sync {
     }
 }
 
-/// Picks the `n` longest keywords, preserving their original order (not sorted
-/// by length): the longest terms carry the most meaning, but reordering them
-/// changes what a relevance-ranked registry returns.
+/// Words from package descriptions, rarest first. Counted over the 196,614
+/// distinct descriptions in nixpkgs, Homebrew and AUR; words in fewer than 20 of
+/// them are left out.
+static WORD_RANKS: LazyLock<HashMap<&str, usize>> = LazyLock::new(|| {
+    include_str!("words_rarest_first.txt")
+        .lines()
+        .enumerate()
+        .map(|(rank, word)| (word, rank))
+        .collect()
+});
+
+/// The distinct keywords, the ones that tell packages apart best first: a word
+/// few descriptions use narrows a search far more than "tool" or "library".
+/// Words missing from the table follow, longest first.
+fn by_rarity(keywords: &[String]) -> Vec<&str> {
+    let mut words: Vec<&str> = Vec::new();
+    for k in keywords {
+        if !words.contains(&k.as_str()) {
+            words.push(k);
+        }
+    }
+    words.sort_by_key(|w| {
+        (
+            WORD_RANKS.get(w).copied().unwrap_or(usize::MAX),
+            std::cmp::Reverse(w.len()),
+        )
+    });
+    words
+}
+
+/// Picks the `n` rarest keywords, preserving their original order: reordering
+/// them changes what a relevance-ranked registry returns.
 fn narrowed(keywords: &[String], n: usize) -> String {
-    let mut idx: Vec<usize> = (0..keywords.len()).collect();
-    idx.sort_by(|&a, &b| keywords[b].len().cmp(&keywords[a].len()));
-    idx.truncate(n);
-    idx.sort_unstable();
-    idx.into_iter()
-        .map(|i| keywords[i].as_str())
-        .collect::<Vec<_>>()
-        .join(" ")
+    let mut words = by_rarity(keywords);
+    words.truncate(n);
+    words.sort_by_key(|w| keywords.iter().position(|k| k == w));
+    words.join(" ")
 }
 
 /// Query strings to try, in order, against a source that ANDs its search terms.
 ///
 /// Such a source returns nothing for a realistic multi-keyword idea even where
 /// matching packages exist — measured live, a 7-term idea returns zero from
-/// half the registries while 2-3 of its longest terms return hundreds. Callers
+/// half the registries while 2-3 of its terms return hundreds. Callers
 /// try each candidate until one comes back non-empty.
 ///
-/// The list runs from the full keyword set down to `min_terms` of the longest
+/// The list runs from the full keyword set down to `min_terms` of the rarest
 /// keywords; duplicates (a narrowing that repeats a string already tried) are
 /// dropped, and a query with no keywords at all falls back to the raw idea
 /// rather than sending an empty search param. `min_terms` is per-source and
@@ -680,13 +706,12 @@ mod tests {
     }
 
     #[test]
-    fn narrowed_picks_longest_but_preserves_original_order() {
-        // Lengths: ide=3, code=4, spell=5, syntax=6, mistakes=8. The 3
-        // longest are mistakes/syntax/spell, but the result must come back
-        // in their original (index) order, not length order.
-        let keywords = kw(&["ide", "code", "spell", "syntax", "mistakes"]);
-        assert_eq!(narrowed(&keywords, 3), "spell syntax mistakes");
-        assert_eq!(narrowed(&keywords, 2), "syntax mistakes");
+    fn narrowed_picks_rarest_but_preserves_original_order() {
+        // From the rarest: spell, comments, syntax, code, tool. The result
+        // must come back in the original order, not in order of rarity.
+        let keywords = kw(&["tool", "code", "syntax", "comments", "spell"]);
+        assert_eq!(narrowed(&keywords, 3), "syntax comments spell");
+        assert_eq!(narrowed(&keywords, 2), "comments spell");
     }
 
     #[test]
@@ -703,26 +728,26 @@ mod tests {
 
     #[test]
     fn candidates_go_from_the_full_set_down_to_min_terms() {
-        let query = q("x", &["ide", "code", "spell", "syntax", "mistakes"]);
+        let query = q("x", &["tool", "code", "syntax", "comments", "spell"]);
         assert_eq!(
             narrowing_candidates(&query, 2),
             vec![
-                "ide code spell syntax mistakes",
-                "spell syntax mistakes",
-                "syntax mistakes",
+                "tool code syntax comments spell",
+                "syntax comments spell",
+                "comments spell",
             ]
         );
         // Maven only recovers at a single term, so it asks for one more step.
         assert_eq!(
             narrowing_candidates(&query, 1).last().unwrap(),
-            "mistakes",
-            "min_terms = 1 must end on the single longest keyword"
+            "spell",
+            "min_terms = 1 must end on the single rarest keyword"
         );
     }
 
     #[test]
     fn candidates_drop_narrowings_that_repeat_an_earlier_query() {
-        // With <= 3 keywords the "3 longest" step is the full set again.
+        // With <= 3 keywords the "3 rarest" step is the full set again.
         let query = q("x", &["async", "runtime"]);
         assert_eq!(narrowing_candidates(&query, 2), vec!["async runtime"]);
     }
@@ -863,7 +888,7 @@ mod tests {
     #[test]
     fn jetbrains_ide_names_select_jetbrains_even_without_ide_keyword() {
         // Guards the dedicated IDE-name branch specifically: these ideas name
-        // a JetBrains product but avoid "ide"/"plugin"/"editor", which would
+        // a JetBrains product but avoid "tool"/"plugin"/"editor", which would
         // otherwise select JetBrains via the pre-existing vscode/ide branch
         // instead and mask this branch being deleted.
         for idea in [
